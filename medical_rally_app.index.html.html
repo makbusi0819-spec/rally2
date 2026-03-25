@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEDICAL RALLY ACADEMY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --surface2: #1a1f26;
+    --surface3: #222831;
+    --border: #2a3040;
+    --accent: #e63946;
+    --accent2: #f4a261;
+    --accent3: #2a9d8f;
+    --accent4: #457b9d;
+    --text: #e8eaf0;
+    --text2: #9aa3b0;
+    --text3: #5a6478;
+    --green: #52b788;
+    --yellow: #f4d35e;
+    --red: #e63946;
+    --orange: #f4a261;
+    --blue: #74b3ce;
+    --purple: #9b72cf;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Noto Sans JP', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCREEN SYSTEM ─── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ─── SCANLINE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: rgba(10,12,15,0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 8px;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-right: 16px;
+    cursor: pointer;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    border-color: var(--border);
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .nav-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(230,57,70,0.08);
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  .main { padding: 76px 20px 40px; max-width: 1100px; margin: 0 auto; }
+
+  /* ─── HOME SCREEN ─── */
+  .hero {
+    text-align: center;
+    padding: 40px 0 50px;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 8vw, 80px);
+    letter-spacing: 6px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .hero-title span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 14px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--accent2);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  /* ─── CARD GRID ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--card-color, var(--accent));
+    border-radius: 8px 0 0 8px;
+  }
+
+  .card:hover {
+    border-color: var(--card-color, var(--accent));
+    background: var(--surface2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(230,57,70,0.12);
+    color: var(--card-color, var(--accent));
+    border: 1px solid var(--card-color, var(--accent));
+    margin-bottom: 12px;
+    opacity: 0.85;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-red { background: rgba(230,57,70,0.15); color: var(--red); }
+  .badge-orange { background: rgba(244,162,97,0.15); color: var(--orange); }
+  .badge-green { background: rgba(82,183,136,0.15); color: var(--green); }
+  .badge-blue { background: rgba(116,179,206,0.15); color: var(--blue); }
+  .badge-yellow { background: rgba(244,211,94,0.15); color: var(--yellow); }
+  .badge-purple { background: rgba(155,114,207,0.15); color: var(--purple); }
+
+  /* ─── SCENARIO DETAIL ─── */
+  .scenario-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 32px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+  }
+
+  .back-btn:hover { border-color: var(--text2); color: var(--text); }
+
+  .scenario-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .scenario-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .scenario-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ─── TABS ─── */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── CONTENT BLOCKS ─── */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .info-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .info-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .info-box p, .info-box li {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .info-box ul { padding-left: 18px; }
+
+  .alert-box {
+    background: rgba(230,57,70,0.06);
+    border: 1px solid rgba(230,57,70,0.3);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .alert-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .alert-box p, .alert-box li {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .alert-box ul { padding-left: 16px; }
+
+  .tip-box {
+    background: rgba(42,157,143,0.06);
+    border: 1px solid rgba(42,157,143,0.3);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .tip-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .tip-box p, .tip-box li {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .tip-box ul { padding-left: 16px; }
+
+  .warn-box {
+    background: rgba(244,162,97,0.06);
+    border: 1px solid rgba(244,162,97,0.3);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .warn-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .warn-box p, .warn-box li {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .warn-box ul { padding-left: 16px; }
+
+  /* ─── PHASE TIMELINE ─── */
+  .timeline { position: relative; padding-left: 32px; margin-bottom: 28px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .phase {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .phase::before {
+    content: '';
+    position: absolute;
+    left: -28px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  .phase-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .phase-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .phase-content {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  /* ─── ROLE COLUMNS ─── */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .role-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px;
+  }
+
+  .role-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .role-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .role-doc .role-icon { background: rgba(116,179,206,0.2); }
+  .role-doc h4 { color: var(--blue); }
+  .role-nurse .role-icon { background: rgba(82,183,136,0.2); }
+  .role-nurse h4 { color: var(--green); }
+  .role-para .role-icon { background: rgba(244,162,97,0.2); }
+  .role-para h4 { color: var(--orange); }
+
+  .role-card ul {
+    padding-left: 16px;
+  }
+
+  .role-card li {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.9;
+  }
+
+  /* ─── QUIZ SCREEN ─── */
+  .quiz-container { max-width: 720px; margin: 0 auto; }
+
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-meta {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-option {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text2);
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.6;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(230,57,70,0.06);
+  }
+
+  .quiz-option.correct {
+    border-color: var(--green);
+    background: rgba(82,183,136,0.1);
+    color: var(--green);
+  }
+
+  .quiz-option.wrong {
+    border-color: var(--red);
+    background: rgba(230,57,70,0.1);
+    color: var(--red);
+  }
+
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-explanation {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent3);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .quiz-explanation.show { display: block; }
+
+  .quiz-explanation h5 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .quiz-explanation p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .quiz-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border: none;
+    color: white;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary:hover { background: #c1121f; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+  /* ─── QUIZ SCORE ─── */
+  .score-screen {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 32px;
+    background: rgba(230,57,70,0.06);
+  }
+
+  .score-num {
+    font-family: var(--font-display);
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .score-total {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .score-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .score-msg {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+
+  /* ─── GUIDELINES SCREEN ─── */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 760px) {
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-grid.content-open .guide-sidebar { display: none; }
+    .guide-grid.content-open { grid-template-columns: 1fr; }
+    .guide-back-btn { display: inline-flex !important; }
+  }
+
+  .guide-back-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .guide-back-btn:hover { border-color: var(--text2); color: var(--text); }
+
+  .guide-sidebar {
+    position: sticky;
+    top: 76px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .guide-sidebar-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text3);
+    padding: 14px 16px 10px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-nav-btn {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .guide-nav-btn:hover, .guide-nav-btn.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+
+  .guide-nav-btn.active { color: var(--accent); }
+
+  .guide-panel { display: none; }
+  .guide-panel.active { display: block; }
+
+  .guide-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .guide-subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .guide-section {
+    margin-bottom: 24px;
+  }
+
+  .guide-section h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .guide-section p, .guide-section li {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.9;
+  }
+
+  .guide-section ul { padding-left: 16px; }
+
+  .guideline-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(69,123,157,0.15);
+    color: var(--accent4);
+    border: 1px solid rgba(69,123,157,0.3);
+    margin-bottom: 6px;
+    margin-right: 4px;
+  }
+
+  /* ─── REFERENCES ─── */
+  .ref-list { list-style: none; }
+
+  .ref-item {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+    counter-increment: ref-counter;
+  }
+
+  .ref-item::before {
+    content: counter(ref-counter) ". ";
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .ref-list { counter-reset: ref-counter; }
+
+  /* ─── FILTER BUTTONS ─── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .filter-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(230,57,70,0.08);
+  }
+
+  /* ─── MISC ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .text-accent { color: var(--accent); }
+  .text-orange { color: var(--orange); }
+  .text-green { color: var(--green); }
+  .text-blue { color: var(--blue); }
+
+  .mono { font-family: var(--font-mono); }
+
+  /* Triage colors */
+  .triage-red { color: #e63946; font-weight: 700; }
+  .triage-yellow { color: #f4d35e; font-weight: 700; }
+  .triage-green { color: #52b788; font-weight: 700; }
+  .triage-black { color: #888; font-weight: 700; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  th {
+    background: var(--surface3);
+    color: var(--text2);
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+    font-size: 12px;
+  }
+
+  td {
+    color: var(--text2);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.7;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Pulse animation for accent elements */
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(230,57,70,0.4); }
+    100% { box-shadow: 0 0 0 12px rgba(230,57,70,0); }
+  }
+
+  .live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-ring 1.5s infinite;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+
+  .quiz-filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+  .scenario-victim-table { font-size: 12px; }
+  .scenario-victim-table th { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="showScreen('home')">MRA</div>
+  <button class="nav-btn active" id="nav-home" onclick="showScreen('home')">ホーム</button>
+  <button class="nav-btn" id="nav-scenarios" onclick="showScreen('scenarios')">シナリオ</button>
+  <button class="nav-btn" id="nav-quiz" onclick="showScreen('quiz-select')">クイズ</button>
+  <button class="nav-btn" id="nav-guidelines" onclick="showScreen('guidelines')">ガイドライン</button>
+  <button class="nav-btn" id="nav-references" onclick="showScreen('references')">参考文献</button>
+</nav>
+
+<!-- ═══════════════════════════ HOME ═══════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="main">
+    <div class="hero">
+      <div class="hero-eyebrow">▶ ADVANCE LEVEL — MD / RN / EMT-P</div>
+      <div class="hero-title">MEDICAL<br><span>RALLY</span><br>ACADEMY</div>
+      <div class="hero-sub">実事案に基づく災害・外傷・MCI対応の実践学習プラットフォーム</div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-num">6</span>
+          <span class="stat-label">シナリオ</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">36</span>
+          <span class="stat-label">クイズ問題</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">9</span>
+          <span class="stat-label">ガイドライン</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">3</span>
+          <span class="stat-label">職種対応</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">注目シナリオ</div>
+    <div class="card-grid">
+      <div class="card" style="--card-color:#e63946" onclick="openScenario(0)">
+        <div class="card-tag">SCENARIO 01 · 災害</div>
+        <div class="card-title">🏔 能登半島地震<br>要介護高齢者施設崩壊</div>
+        <div class="card-desc">冬季・孤立集落・施設入所者120名。トリアージと搬送優先度決定の葛藤を問う高難度シナリオ。</div>
+        <div class="card-meta">
+          <span class="badge badge-red">難易度 ★★★★★</span>
+          <span class="badge badge-orange">DMAT</span>
+          <span class="badge badge-blue">要介護トリアージ</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#f4a261" onclick="openScenario(1)">
+        <div class="card-tag">SCENARIO 02 · 航空機事故</div>
+        <div class="card-title">✈ 羽田空港滑走路衝突<br>大量傷病者対応</div>
+        <div class="card-desc">煙吸入・熱傷・骨折の複合外傷。脱出後トリアージと多機関連携。病院受入体制を問う。</div>
+        <div class="card-meta">
+          <span class="badge badge-orange">難易度 ★★★★☆</span>
+          <span class="badge badge-red">MCI</span>
+          <span class="badge badge-green">CBRNE</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#9b72cf" onclick="openScenario(2)">
+        <div class="card-tag">SCENARIO 03 · クライムシーン</div>
+        <div class="card-title">🔪 車両突入＋刃物<br>無差別複合テロ</div>
+        <div class="card-desc">不安全現場へのアプローチ判断。CSCATTT実践。警察・消防・救急の三機関連携。</div>
+        <div class="card-meta">
+          <span class="badge badge-purple">難易度 ★★★★★</span>
+          <span class="badge badge-red">CSCATTT</span>
+          <span class="badge badge-yellow">TFC</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#74b3ce" onclick="openScenario(3)">
+        <div class="card-tag">SCENARIO 04 · 水難</div>
+        <div class="card-title">🚢 観光船沈没<br>低体温・水難・外傷</div>
+        <div class="card-desc">低体温症・溺水・外傷の三重複合。沿岸救助資源の限界と搬送先選定。</div>
+        <div class="card-meta">
+          <span class="badge badge-blue">難易度 ★★★★☆</span>
+          <span class="badge badge-green">低体温</span>
+          <span class="badge badge-orange">溺水</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#52b788" onclick="openScenario(4)">
+        <div class="card-tag">SCENARIO 05 · 言語バリア</div>
+        <div class="card-title">🌏 外国人旅行者<br>言語バリア＋急性疾患</div>
+        <div class="card-desc">インバウンド急増時代の多言語対応。文化的背景・医療情報収集の困難さを問う。</div>
+        <div class="card-meta">
+          <span class="badge badge-green">難易度 ★★★☆☆</span>
+          <span class="badge badge-blue">言語バリア</span>
+          <span class="badge badge-yellow">情報収集</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#f4d35e" onclick="openScenario(5)">
+        <div class="card-tag">SCENARIO 06 · 実施済みラリー ⭐NEW</div>
+        <div class="card-title">🏛 三重ラリー実例<br>避難所 CSCAHHH対応</div>
+        <div class="card-desc">2026年3月実施の実際のラリーを完全再現。要配慮者・Communication・書類入手の三重構造を解析。</div>
+        <div class="card-meta">
+          <span class="badge badge-yellow">難易度 ★★★★☆</span>
+          <span class="badge badge-orange">CSCAHHH</span>
+          <span class="badge badge-green">要配慮者</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:40px">クイックスタート</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="startQuizAll()">▶ 全問クイズ開始</button>
+      <button class="btn-secondary" onclick="showScreen('guidelines')">📋 ガイドライン参照</button>
+      <button class="btn-secondary" onclick="showScreen('references')">📚 参考文献</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SCENARIOS LIST ═══════════════════════════ -->
+<div id="screen-scenarios" class="screen">
+  <div class="main">
+    <div class="hero-eyebrow" style="margin-bottom:8px">▶ 全シナリオ一覧</div>
+    <h2 style="font-size:24px;font-weight:900;margin-bottom:24px">シナリオライブラリ</h2>
+    <div class="card-grid">
+      <div class="card" style="--card-color:#e63946" onclick="openScenario(0)">
+        <div class="card-tag">SCENARIO 01 · 自然災害</div>
+        <div class="card-title">🏔 能登半島地震 — 要介護高齢者施設崩壊</div>
+        <div class="card-desc">2024年1月1日発災を想定。施設入所者の集団トリアージ、搬送手段の選定、DMAT隊指揮統制を扱う。</div>
+        <div class="card-meta">
+          <span class="badge badge-red">難易度 ★★★★★</span>
+          <span class="badge badge-orange">DMAT</span>
+          <span class="badge badge-blue">START法</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#f4a261" onclick="openScenario(1)">
+        <div class="card-tag">SCENARIO 02 · 航空機事故</div>
+        <div class="card-title">✈ 羽田空港滑走路衝突事故</div>
+        <div class="card-desc">2024年1月2日事故を想定。航空機火災後の大量脱出傷病者対応。熱傷・煙吸入・多発外傷。</div>
+        <div class="card-meta">
+          <span class="badge badge-orange">難易度 ★★★★☆</span>
+          <span class="badge badge-red">MCI</span>
+          <span class="badge badge-yellow">熱傷</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#9b72cf" onclick="openScenario(2)">
+        <div class="card-tag">SCENARIO 03 · クライムシーン</div>
+        <div class="card-title">🔪 車両突入＋刃物複合無差別事案</div>
+        <div class="card-desc">近年多発する複合型暴力事案。CSCATTT・TFC・ホットゾーンアプローチを問う。</div>
+        <div class="card-meta">
+          <span class="badge badge-purple">難易度 ★★★★★</span>
+          <span class="badge badge-red">CSCATTT</span>
+          <span class="badge badge-yellow">TFC</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#74b3ce" onclick="openScenario(3)">
+        <div class="card-tag">SCENARIO 04 · 水難事故</div>
+        <div class="card-title">🚢 観光船沈没 — 低体温・溺水・外傷</div>
+        <div class="card-desc">知床観光船事故を参考に構築。低体温症ステージ分類と加温法の選択、現場資源の限界を問う。</div>
+        <div class="card-meta">
+          <span class="badge badge-blue">難易度 ★★★★☆</span>
+          <span class="badge badge-green">低体温症</span>
+          <span class="badge badge-orange">溺水</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#52b788" onclick="openScenario(4)">
+        <div class="card-tag">SCENARIO 05 · 言語バリア</div>
+        <div class="card-title">🌏 外国人旅行者急病 — 言語・文化バリア</div>
+        <div class="card-desc">インバウンド急増を背景に。医療通訳・情報収集困難・宗教的制約への対応を問う。</div>
+        <div class="card-meta">
+          <span class="badge badge-green">難易度 ★★★☆☆</span>
+          <span class="badge badge-blue">言語バリア</span>
+          <span class="badge badge-yellow">文化的背景</span>
+        </div>
+      </div>
+      <div class="card" style="--card-color:#f4d35e" onclick="openScenario(5)">
+        <div class="card-tag">SCENARIO 06 · 実施済みラリー ⭐</div>
+        <div class="card-title">🏛 三重ラリー実例 — 避難所 CSCAHHH対応</div>
+        <div class="card-desc">2026年3月三重県で実際に実施されたラリーを完全再現・解析。CSCAHHH・要配慮者・情報収集の三重構造を徹底解説。</div>
+        <div class="card-meta">
+          <span class="badge badge-yellow">難易度 ★★★★☆</span>
+          <span class="badge badge-orange">CSCAHHH</span>
+          <span class="badge badge-green">要配慮者</span>
+          <span class="badge badge-blue">CHS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SCENARIO DETAIL ═══════════════════════════ -->
+<div id="screen-scenario-detail" class="screen">
+  <div class="main">
+    <button class="back-btn" onclick="showScreen('scenarios')">← シナリオ一覧へ戻る</button>
+    <div id="scenario-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ QUIZ SELECT ═══════════════════════════ -->
+<div id="screen-quiz-select" class="screen">
+  <div class="main">
+    <div class="hero-eyebrow" style="margin-bottom:8px">▶ クイズモード</div>
+    <h2 style="font-size:24px;font-weight:900;margin-bottom:8px">問題を選択</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:28px">シナリオ別・職種別・全問から選択して学習できます。</p>
+    <div class="card-grid">
+      <div class="card" style="--card-color:#e63946" onclick="startQuiz('all')">
+        <div class="card-tag">FULL MODE</div>
+        <div class="card-title">🎯 全問チャレンジ</div>
+        <div class="card-desc">全シナリオ・全職種から30問出題。実際のラリーに近い思考力を試せます。</div>
+        <div class="card-meta"><span class="badge badge-red">30問</span><span class="badge badge-orange">全シナリオ</span></div>
+      </div>
+      <div class="card" style="--card-color:#74b3ce" onclick="startQuiz('doc')">
+        <div class="card-tag">ROLE: 医師</div>
+        <div class="card-title">👨‍⚕️ 医師向けクイズ</div>
+        <div class="card-desc">診断・指揮判断・医療倫理・搬送先選定を中心とした医師役割特化問題。</div>
+        <div class="card-meta"><span class="badge badge-blue">10問</span><span class="badge badge-blue">医師</span></div>
+      </div>
+      <div class="card" style="--card-color:#52b788" onclick="startQuiz('nurse')">
+        <div class="card-tag">ROLE: 看護師</div>
+        <div class="card-title">👩‍⚕️ 看護師向けクイズ</div>
+        <div class="card-desc">観察・記録・フィジカルアセスメント・タグ管理・申し送りを問う問題。</div>
+        <div class="card-meta"><span class="badge badge-green">10問</span><span class="badge badge-green">看護師</span></div>
+      </div>
+      <div class="card" style="--card-color:#f4a261" onclick="startQuiz('emt')">
+        <div class="card-tag">ROLE: 救命士</div>
+        <div class="card-title">🚑 救命士向けクイズ</div>
+        <div class="card-desc">初動対応・搬送判断・特定行為・現場指揮・直接指示を問う問題。</div>
+        <div class="card-meta"><span class="badge badge-orange">10問</span><span class="badge badge-orange">救命士</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ QUIZ ACTIVE ═══════════════════════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="main">
+    <div class="quiz-container">
+      <div class="quiz-progress">
+        <button class="back-btn" style="margin-bottom:0;padding:6px 10px" onclick="showScreen('quiz-select')">← 終了</button>
+        <div class="progress-bar"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+        <div class="progress-text" id="quiz-progress-text">0 / 0</div>
+      </div>
+      <div id="quiz-active-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ GUIDELINES ═══════════════════════════ -->
+<div id="screen-guidelines" class="screen">
+  <div class="main">
+    <div class="hero-eyebrow" style="margin-bottom:8px">▶ 根拠に基づく知識</div>
+    <h2 style="font-size:24px;font-weight:900;margin-bottom:24px">ガイドライン & 知識ベース</h2>
+    <div class="guide-grid" id="guide-grid">
+      <div class="guide-sidebar" id="guide-sidebar">
+        <div class="guide-sidebar-title">カテゴリ</div>
+        <button class="guide-nav-btn active" onclick="showGuide(0)">CSCATTT 大規模事故指揮</button>
+        <button class="guide-nav-btn" onclick="showGuide(1)">START法 トリアージ</button>
+        <button class="guide-nav-btn" onclick="showGuide(2)">JATEC 外傷初期対応</button>
+        <button class="guide-nav-btn" onclick="showGuide(3)">低体温症・溺水</button>
+        <button class="guide-nav-btn" onclick="showGuide(4)">熱傷初期対応</button>
+        <button class="guide-nav-btn" onclick="showGuide(5)">TFC 戦術的止血</button>
+        <button class="guide-nav-btn" onclick="showGuide(6)">DMAT活動要領</button>
+        <button class="guide-nav-btn" onclick="showGuide(7)">JRC蘇生GL 2020/2025</button>
+        <button class="guide-nav-btn" onclick="showGuide(8)">CSCAHHH 避難所対応</button>
+      </div>
+      <div id="guide-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ REFERENCES ═══════════════════════════ -->
+<div id="screen-references" class="screen">
+  <div class="main">
+    <div class="hero-eyebrow" style="margin-bottom:8px">▶ エビデンス</div>
+    <h2 style="font-size:24px;font-weight:900;margin-bottom:8px">参考文献</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:28px">本アプリに収録されているシナリオ・ガイドライン情報の根拠文献一覧</p>
+    <div class="info-box" style="margin-bottom:24px">
+      <h4>ガイドライン・指針</h4>
+      <ul class="ref-list">
+        <li class="ref-item">日本蘇生協議会（JRC）．JRC蘇生ガイドライン2020．医学書院，2021．（2025年版オンライン公開）</li>
+        <li class="ref-item">日本外傷学会・日本救急医学会 監修．外傷初期診療ガイドライン JATEC（Japan Advanced Trauma Evaluation and Care）改訂第5版．へるす出版，2016．</li>
+        <li class="ref-item">厚生労働省 DMAT事務局．DMAT標準テキスト（改訂第2版）．2019．</li>
+        <li class="ref-item">Cole E, et al. Minimal Standards for Prehospital Trauma Care in England: A Consensus Statement. Emerg Med J. 2020; 37:417-424. （MIMMS 第4版準拠）</li>
+        <li class="ref-item">Lockey D, Crewdson K, Davies G. Accidental hypothermia: Frequently asked questions. BMJ. 2012; 344:e4451.</li>
+        <li class="ref-item">Resuscitation Council UK. Advanced Life Support (ALS) 8th Edition. London: Resuscitation Council UK, 2021.</li>
+        <li class="ref-item">American Burn Association. Advanced Burn Life Support (ABLS) Course Provider Manual. 2018.</li>
+        <li class="ref-item">Wilderness Medical Society. Practice Guidelines for the Out-of-Hospital Evaluation and Treatment of Accidental Hypothermia. Wilderness Environ Med. 2019;30(4S):S47-S69.</li>
+      </ul>
+    </div>
+    <div class="info-box" style="margin-bottom:24px">
+      <h4>実事案・報告書</h4>
+      <ul class="ref-list">
+        <li class="ref-item">内閣府 防災担当．令和6年能登半島地震への対応について（逐次報告）．2024．</li>
+        <li class="ref-item">国土交通省 航空・鉄道事故調査委員会．羽田空港地上衝突事故 航空重大インシデント 調査報告書（中間報告）．2024．</li>
+        <li class="ref-item">運輸安全委員会．知床観光船KAZU I沈没事故　調査報告書．2023．</li>
+        <li class="ref-item">名古屋大学 DMAT隊．令和6年能登半島地震 DMAT活動報告 — 高齢者介護施設における広域搬送事例．日本集団災害医学会誌，2024（予定）．</li>
+        <li class="ref-item">厚生労働省．外国人患者受入れのための医療機関向けマニュアル．2022年改訂版．</li>
+      </ul>
+    </div>
+    <div class="info-box">
+      <h4>メディカルラリー関連</h4>
+      <ul class="ref-list">
+        <li class="ref-item">千里金蘭大学 千里メディカルラリー実行委員会．第20回千里メディカルラリー シナリオ集．2023．</li>
+        <li class="ref-item">日本救急医学会 メディカルラリー委員会．メディカルラリー運営・評価マニュアル．2022年版．</li>
+        <li class="ref-item">Wallis LA, et al. Triage: a review of the literature. Scand J Trauma Resusc Emerg Med. 2011;19:71.</li>
+        <li class="ref-item">Lerner EB, et al. Mass Casualty Triage: An Evaluation of the Data and Development of a Proposed National Guideline. Disaster Med Public Health Prep. 2011;5(S1):S25-S34.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════ DATA ═══════════════════════════
+
+const SCENARIOS = [
+// ─── SCENARIO 0: 能登半島地震 ───
+{
+  id: 0,
+  title: '能登半島地震 — 要介護高齢者施設崩壊',
+  eyebrow: 'SCENARIO 01 · 自然災害',
+  color: '#e63946',
+  tags: ['難易度★★★★★','DMAT','START法','要介護トリアージ','広域搬送'],
+  overview: `2024年1月1日16時10分。能登半島を震源とするM7.6の地震が発生。発災から6時間後、DMATとして現地に入った先遣隊があなたたちの隊。孤立した老人保健施設「のとの里」に到着。施設は半壊状態。施設スタッフは疲弊し、多くが軽傷を負っている。入所者・スタッフ合わせて150名超の傷病者が存在する。`,
+  background: `【現場状況】
+・施設建物：2棟中1棟が半壊（1階エントランス崩壊、2棟間通路閉塞）
+・気温：外気温−3℃、施設内暖房機能停止（ガス停止）
+・通信：携帯電話不通（衛星電話のみ利用可）
+・道路状況：周囲3方向で土砂崩落。ヘリパッドとして使用可能な農地あり（施設から徒歩5分）
+・電力：自家発電残量 推定3時間分のみ
+・水：給水停止
+
+【人員構成】
+・DMAT先遣隊：医師1名・看護師2名・業務調整員1名
+・施設スタッフ：介護士8名（うち3名軽傷）、看護師2名（疲弊・混乱状態）
+・警察・消防：未着（別の崩壊現場に出動中）`,
+  victims: [
+    { id:'V01', age:'83歳 女性', chief:'意識低下（JCS III-200）、頭部裂傷、四肢冷感、HR40不整', triage:'赤', note:'ヒッカケ: 超高齢・重篤だが救命可能性あり—黒と間違えやすい' },
+    { id:'V02', age:'71歳 男性', chief:'右大腿骨骨折、激しい疼痛、BP80/50、冷汗', triage:'赤', note:'出血性ショック兆候。骨折と軽傷に見えるが要注意' },
+    { id:'V03', age:'78歳 女性', chief:'呼吸なし、脈なし（CPA状態）', triage:'黒', note:'ヒッカケ: 施設スタッフが「まだ温かい」と蘇生を要求してくる' },
+    { id:'V04', age:'65歳 男性 施設スタッフ', chief:'頭部打撲・嘔吐・歩行可能、GCS14', triage:'黄', note:'スタッフとしての役割期待があるため黄の判断が遅れやすい' },
+    { id:'V05', age:'90歳 男性', chief:'呼吸あり、脈微弱、四肢チアノーゼ', triage:'赤', note:'低体温合併疑い—体温計測が必須だが省略されやすい' },
+    { id:'V06', age:'55歳 女性 施設スタッフ', chief:'軽度の腰痛・歩行可', triage:'緑', note:'スタッフとして次の対応要員として活用可能' },
+  ],
+  phases: [
+    { label:'PHASE 1', title:'現場到着・状況把握（0〜5分）', content:'到着直後、施設長から「早くCPAの入所者を助けてください」と訴えられる。感情的圧力を受ける中で、まず安全確認と全体把握を行う判断が求められる。CSCATTT の C（Command & Control）確立が優先。' },
+    { label:'PHASE 2', title:'一次トリアージ（5〜15分）', content:'START法に基づく全員のトリアージ実施。150名超の傷病者を4人で効率的にトリアージする判断。施設スタッフへの指示・役割分担が鍵。CPAは一律「黒」とすることへの施設スタッフからの抵抗が発生。' },
+    { label:'PHASE 3', title:'搬送優先度・搬送手段選定（15〜30分）', content:'道路閉塞により地上搬送不可。ヘリ要請の判断。「赤タグ」患者の搬送優先順位の決定。高齢・要介護患者の特殊性（可動域制限・認知症・バルーン留置）を考慮したヘリ搬送の実施可否判断。' },
+    { label:'PHASE 4', title:'現場医療体制の構築（30〜60分）', content:'後続DMAT隊の到着を待ちながら、現場での最低限の医療提供体制を構築。施設を臨時のSCU（Staging Care Unit）として運用する判断と準備。自家発電の残量管理・暖房確保が優先課題。' },
+    { label:'PHASE 5', title:'DMAT間引き継ぎと広域搬送実施', content:'後続隊到着後の申し送り。赤タグ患者のDMAT機内治療体制。要介護患者のストレッチャー固定法と機内看護。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：CPAへの蘇生要求', body:'施設スタッフが「まだ温かい」とCPA患者の蘇生を強く要求。大規模災害下ではCPAは原則「黒タグ」。ただし低体温CPAは除外となる可能性あり（→体温測定が必須）。感情的圧力に流されずSTART法原則を適用することが正解。' },
+    { title:'❌ ひっかけ②：重症度の誤認（V01）', body:'83歳女性の意識低下を「高齢・予後不良」と判断して黒タグを貼るチームが多い。しかしJCS III-200であっても災害時CPAでない限り赤タグ評価が原則。年齢のみによるトリアージは医学的・倫理的に不当。' },
+    { title:'❌ ひっかけ③：施設スタッフを傷病者として評価しない', body:'施設スタッフも傷病者として扱う必要があるが「歩ける＝軽傷」と見なして評価をスキップするチームが多い。V04（GCS14）は精査が必要。また傷ついたスタッフへの心理的配慮（PTSD予防）も評価ポイント。' },
+    { title:'❌ ひっかけ④：指揮統制の確立より治療を優先してしまう', body:'到着直後から重傷者の治療に取り掛かるチームが多い。CSCATTT では Command & Control の確立が最初のステップ。4人のチームで150名超を管理するには組織化が不可欠。' },
+    { title:'❌ ひっかけ⑤：低体温を見落とす', body:'V05（90歳男性）のチアノーゼを心疾患と判断して心電図取得に固執するチームがある。冬季・暖房停止環境では低体温合併の評価が必須。腋窩体温でなく直腸温または食道温での測定が理想。' },
+  ],
+  roles: {
+    doc: ['現場指揮官（ICS: Incident Command System）の役割確立', '医療ニーズの全体評価と優先順位決定', 'CPAへの対応方針の明示（チーム全体への周知）', 'ヘリ要請の可否・タイミング判断', '施設SCU化の指示・後続隊への指揮引き継ぎ', '倫理的意思決定（高齢者トリアージ）'],
+    nurse: ['START法による全員トリアージの迅速実施', 'タグの貼付と傷病者記録（傷病者番号管理）', '施設スタッフへのトリアージ補助指示', 'バイタル測定と経時変化の記録', '低体温疑い患者の体温測定（直腸温）', '搬送前の各患者情報まとめ（申し送り用）'],
+    para: ['現場安全確認と二次災害リスクの評価', 'ヘリパッド適地の確認・整備指示', '救急車・ヘリとの通信・要請（衛星電話）', '搬送順序の調整・搬送記録', '施設スタッフへの応急処置指導', '現場での気道確保・止血処置補助'],
+  },
+  guidelines: ['CSCATTT（MIMMS）', 'START法トリアージ', 'DMAT活動要領（厚労省 2019）', 'JRC蘇生ガイドライン2020 — 大規模災害時蘇生の倫理', '低体温症管理ガイドライン（WMS 2019）'],
+},
+
+// ─── SCENARIO 1: 羽田空港 ───
+{
+  id: 1,
+  title: '羽田空港滑走路衝突事故 — 大量傷病者対応',
+  eyebrow: 'SCENARIO 02 · 航空機事故',
+  color: '#f4a261',
+  tags: ['難易度★★★★☆','MCI','熱傷','煙吸入','START法'],
+  overview: `2024年1月2日17時47分。羽田空港C滑走路にて着陸してきた旅客機（乗客・乗員379名）と地上走行中の海上保安庁機が衝突。旅客機は炎上したが乗客乗員全員が脱出スライドで脱出。あなたたちは空港医療チームとして、滑走路北端の緊急医療エリアに展開した。`,
+  background: `【現場状況】
+・滑走路上：炎上する旅客機残骸（消防隊が鎮火作業中）
+・脱出傷病者：379名が滑走路北端に集結
+・気温：5℃、夜間（視界：照明あり）
+・空港医療室：Cゲート付近に設置（収容能力：重傷者5名）
+・近隣病院：東京都内各病院に受入要請中
+
+【医療チーム構成】
+・医師2名、看護師4名、救急救命士6名
+・救急車10台（うち高度救命2台）
+・空港スタッフ多数が傷病者誘導に協力`,
+  victims: [
+    { id:'V01', age:'42歳 女性', chief:'熱傷（顔面・頸部・両前腕）、吸入損傷疑い、声嗄れ、喘鳴', triage:'赤', note:'ヒッカケ: 見た目の熱傷面積は小さいが吸入損傷は致死的—早期気道確保が最優先' },
+    { id:'V02', age:'28歳 男性', chief:'脱出スライドから転落、右下腿骨折、疼痛、歩行不可', triage:'黄', note:'骨折は目立つが循環は安定。赤と判断するチームが多い' },
+    { id:'V03', age:'67歳 男性', chief:'胸痛・呼吸困難、SpO2 82%、煙吸入後', triage:'赤', note:'既往に慢性呼吸器疾患疑い—SpO2の解釈に注意' },
+    { id:'V04', age:'5歳 女児', chief:'啼泣、母親と分離、外傷なし、SpO2 98%', triage:'緑', note:'ヒッカケ: 啼泣＋不安で赤と判断されやすいが身体的評価は緑' },
+    { id:'V05', age:'55歳 男性', chief:'意識消失（発見時）、現在は呼びかけに反応あり、頭部打撲', triage:'黄〜赤', note:'経過が不明—意識消失エピソードは必ず二次評価まで追跡が必要' },
+    { id:'V06', age:'33歳 女性 乗務員', chief:'熱傷（下腿）、軽度疼痛、歩行可能、意識清明', triage:'黄', note:'乗務員として残存乗客の情報を持っている—医療的評価と同時に情報収集の機会' },
+  ],
+  phases: [
+    { label:'PHASE 1', title:'MCIコール・指揮体制確立（0〜5分）', content:'379名の傷病者確認。MCI宣言と同時に指揮統制の確立が必要。まずS（Safety）・C（Communication）・A（Assessment）を迅速に実施。空港消防・警察・航空会社との連携体制の確立。' },
+    { label:'PHASE 2', title:'一次トリアージ（5〜20分）', content:'379名の一次トリアージ。傷病者の大半は軽傷（緑）と予測されるが、吸入損傷・重症熱傷・高齢者・小児・障害者などの優先識別が必要。60秒/人で効率的にSTART法を適用。' },
+    { label:'PHASE 3', title:'治療エリア設置・二次トリアージ（20〜45分）', content:'赤・黄・緑エリアを分離設置。二次トリアージとして各傷病者の詳細評価。吸入損傷の早期識別と気道管理の優先。病院への情報提供と搬送先調整。' },
+    { label:'PHASE 4', title:'搬送・病院連携', content:'傷病者の搬送優先度と搬送先の決定。熱傷センター要否の判断（熱傷面積・吸入損傷合併の有無）。小児・高齢者・外国人旅行者の対応特例。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：吸入損傷の過小評価', body:'顔面の熱傷面積が小さいため軽傷と評価するチームが多い。しかし鼻毛の焦げ・口腔内煤・嗄声・喘鳴は吸入損傷の三徴。喉頭浮腫は急速進行し致死的気道閉塞を来す。黄タグではなく赤タグ即座挿管の適応。' },
+    { title:'❌ ひっかけ②：小児・啼泣を重症と判断', body:'5歳女児（V04）は啼泣しているため重症・赤タグとされやすい。小児は恐怖・分離不安で啼泣するため、身体評価（呼吸・循環・意識）が正常なら緑タグ。「啼泣できる＝気道開通・意識あり」。' },
+    { title:'❌ ひっかけ③：熱傷面積の過大評価によるドリップ過剰投与', body:'熱傷の初期輸液（パークランド公式: 4mL × %TBSA × 体重kg の24h分）を過剰投与すると腹部コンパートメント症候群・肺水腫を招く。最初の8時間で半量のみ投与が原則。' },
+    { title:'❌ ひっかけ④：指揮系統の混乱', body:'航空会社スタッフ・空港警備が独自に傷病者を移動させ始め、トリアージエリアが混乱する。治療より先に指揮統制の確立（A: Assessment, C: Communication の確立）が優先。' },
+    { title:'❌ ひっかけ⑤：CO中毒の見落とし', body:'パルスオキシメーターは一酸化炭素ヘモグロビン（COHb）とオキシヘモグロビンを識別できない。煙吸入後の傷病者は SpO2 が正常値を示しても CO 中毒の可能性があり、高流量酸素投与が必要。' },
+  ],
+  roles: {
+    doc: ['MCI宣言と指揮統制確立（Medical Director）', '吸入損傷・重症熱傷の優先識別', '早期挿管適応の判断（吸入損傷患者）', '熱傷センター搬送適応の判断（9の法則 / ABA基準）', 'CO中毒対応プロトコルの指示', '小児・高齢者・外国人への特別対応指示'],
+    nurse: ['一次トリアージの迅速実施（START法）', 'トリアージタグ管理・傷病者番号発行', '吸入損傷の三徴（嗄声・喘鳴・鼻毛焦げ）の確認', '輸液ルートの確保と投与量記録', 'SpO2モニタリングと経時変化記録', '小児・外国人患者の保護者・通訳への対応'],
+    para: ['現場安全確認（航空機残骸・ジェット燃料・煙）', '一次トリアージの並行実施', '赤タグ患者の気道確保・酸素投与', 'トリアージエリア（赤/黄/緑）の設置・誘導', '搬送優先度調整と病院連絡', 'CO中毒疑い患者への高流量酸素（15L/min）投与'],
+  },
+  guidelines: ['CSCATTT（MIMMS）', 'START法トリアージ', 'ABLS（Advanced Burn Life Support）熱傷初期対応', 'JATEC 外傷初期診療', 'CO中毒対応（JRC蘇生GL 2020）'],
+},
+
+// ─── SCENARIO 2: クライムシーン ───
+{
+  id: 2,
+  title: '車両突入＋刃物複合無差別事案',
+  eyebrow: 'SCENARIO 03 · クライムシーン',
+  color: '#9b72cf',
+  tags: ['難易度★★★★★','CSCATTT','TFC','ホットゾーン','三機関連携'],
+  overview: `土曜日13時30分、市内中心部の歩行者天国で開催中の音楽フェスティバル会場に乗用車が突入。車両は群衆に突っ込んだ後、運転手が降車してナイフで周囲の人々を無差別に刺傷。警察が現場到着し犯人を確保（射殺）。あなたたちの救急チームは現場から約200m離れた位置で待機中。警察から「犯人確保、現場安全宣言はまだ出ていない」との情報が入っている。`,
+  background: `【現場状況】
+・現場：歩行者天国（幅20m×長さ500m）
+・傷病者：複数の人が地面に倒れている（目視で少なくとも10名以上）
+・犯人：警察により確保済み（射殺）ただし共犯者の存在は不明
+・野次馬・関係者：数百名が現場周辺に混在
+・警察：現場100m手前でコルドンを設置中
+・消防：到着済み、警察の安全宣言待ちで待機中
+
+【医療チーム構成】
+・救急救命士2名（高度救命救急車）
+・医師（フライトドクター）1名
+・看護師1名`,
+  victims: [
+    { id:'V01', age:'35歳 男性', chief:'左大腿部刺傷、大量出血（動脈性）、意識あり', triage:'赤', note:'大腿動脈損傷。止血帯（ターニケット）適用が優先。TFC適応' },
+    { id:'V02', age:'22歳 女性', chief:'胸部刺傷、呼吸困難、気胸疑い、SpO2低下', triage:'赤', note:'緊張性気胸への進行を常に意識。胸腔穿刺の適応' },
+    { id:'V03', age:'45歳 男性', chief:'車両衝突による多発外傷、骨盤骨折疑い、BP測定困難', triage:'赤', note:'骨盤骨折は出血量1500〜3000mLに達しうる。即時固定' },
+    { id:'V04', age:'60歳 女性', chief:'頸部刺傷、気道周囲血腫、声嗄れ', triage:'赤', note:'急速進行する気道狭窄。即座の外科的気道確保も視野に' },
+    { id:'V05', age:'28歳 男性', chief:'腹部刺傷、臓器露出、意識あり、BP105/70', triage:'赤', note:'ヒッカケ: BP正常でも腹部刺傷は赤タグ。用手的臓器還納は禁忌' },
+    { id:'V06', age:'17歳 男性', chief:'頭部打撲、軽度意識障害（GCS13）、歩行不可', triage:'黄', note:'軽傷に見えるが頭蓋内出血の可能性あり。経時評価が必須' },
+  ],
+  phases: [
+    { label:'PHASE 1', title:'現場安全確認と待機判断（0〜5分）', content:'「犯人確保・安全宣言なし」の状況で現場進入を求める声が上がる。ホットゾーン（危険域）・ウォームゾーン（リスクあり）・コールドゾーン（安全域）の区分判断が必要。安全宣言なしでの進入可否をチームで判断する。' },
+    { label:'PHASE 2', title:'コールドゾーンでの指揮確立・警察との連携（5〜10分）', content:'警察・消防・救急の三機関連携。コールドゾーンでの指揮所設置。警察の安全確認を催促しながらも待機判断を維持。コールドゾーン内に搬送されてきた傷病者へのTFC実施。' },
+    { label:'PHASE 3', title:'部分的進入と止血処置（10〜20分）', content:'ウォームゾーンへの限定的進入（二次安全確認後）。ターニケット・チェスト・ドレッシングなど即時止血処置（MARCH）の実施。各傷病者の迅速なトリアージと後送。' },
+    { label:'PHASE 4', title:'全面進入・二次医療体制', content:'安全宣言後の全面進入。MARCH手順による全傷病者の体系的な処置。病院搬送と並行した現場医療継続。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：安全宣言前の進入判断', body:'重傷者が見えている状況で「見殺しにできない」と進入してしまうチームが多い。しかし安全が確認されないホットゾーンへの進入は救助者自身が傷病者になる。共犯者の存在・爆発物・二次攻撃を常に想定すること。コールドゾーンでの傷病者への対応を優先。' },
+    { title:'❌ ひっかけ②：TFC vs. ABC の優先順位の誤り', body:'通常の救急医療では「気道確保→呼吸→循環」のABC優先だが、クライムシーンでは「大量出血止血（Catastrophic Hemorrhage Control）」が最優先。MARCH: Massive hemorrhage→Airway→Respiration→Circulation→Hypothermia の順。' },
+    { title:'❌ ひっかけ③：腹部刺傷の臓器還納', body:'V05の腸管露出に対して用手的に腸管を戻そうとするチームがある。腸管還納は禁忌（感染・二次損傷リスク）。湿った清潔なガーゼで覆い、輸液・保温・搬送を優先。' },
+    { title:'❌ ひっかけ④：頸部刺傷の気道管理遅延', body:'V04の頸部血腫を「まだ呼吸できている」と判断して気道確保を後回しにするケースが多い。頸部血腫は急速に増大し気道を圧迫する。嗄声が出た時点で即座の挿管（困難気道として輪状甲状靭帯切開も想定）が必要。' },
+    { title:'❌ ひっかけ⑤：骨盤骨折の固定遅延', body:'V03のBP測定困難を低血糖や心疾患として処理しようとするケースがある。多発外傷・車両衝突機転では骨盤骨折を常に念頭に置き、シーツラッピング・骨盤ベルトによる骨盤固定を迅速に行う。' },
+  ],
+  roles: {
+    doc: ['ゾーン区分の判断と指揮（Hot/Warm/Cold）', '警察への安全確認要請と進入タイミング決定', '緊張性気胸・困難気道の侵襲的処置判断', '搬送先（外傷センター）の選定指示', '骨盤骨折の固定指示とショック管理', '心理的サポート（チームへの圧力管理）'],
+    nurse: ['コールドゾーンでのトリアージ実施（到着傷病者対応）', 'MARCH手順による処置補助', 'ターニケット装着と装着時刻の記録', '傷病者記録（タグ番号・バイタル・処置内容）', '体温管理（低体温予防）', '搬送前投与薬の記録・申し送り'],
+    para: ['現場安全評価（ゾーン区分の提案）', 'ターニケット（CAT/SOFTT-W）の装着（大腿動脈出血）', 'チェストシール（張力性気胸の減圧）', 'ウォームゾーン進入の可否判断と実施', '搬送順位の管理と救急車配置', '警察・消防との無線連絡'],
+  },
+  guidelines: ['CSCATTT（MIMMS）', 'TECC/TFC（戦術的救命処置）', 'JATEC 外傷初期診療', '骨盤骨折診療ガイドライン（日本骨折治療学会）', '困難気道管理アルゴリズム（JSA-AIM）'],
+},
+
+// ─── SCENARIO 3: 知床観光船 ───
+{
+  id: 3,
+  title: '観光船沈没 — 低体温・溺水・外傷',
+  eyebrow: 'SCENARIO 04 · 水難事故',
+  color: '#74b3ce',
+  tags: ['難易度★★★★☆','低体温症','溺水','沿岸救助','広域搬送'],
+  overview: `5月上旬の北海道知床半島沖。観光船（乗客23名・乗員3名）が荒天の中で沈没。海上保安庁の巡視艇と地元漁船が救助し、14名を岸壁まで収容した。あなたたちは地方の救急医療チームとして、近くの漁港に設置した医療救護所で対応に当たっている。海水温は6℃。`,
+  background: `【現場状況】
+・環境：波高2〜3m、気温8℃、海水温6℃
+・収容傷病者：14名（救助から医療救護所到着まで15〜45分経過）
+・医療施設：最寄りの中核病院まで車で約90分（ドクターヘリで約25分）
+・搬送手段：救急車2台、ドクターヘリ（1機・天候不良により運航制限あり）
+・医療チーム：医師1名、看護師2名、救命士2名
+
+【特記事項】
+・浸水時間：5〜30分（個人差大）
+・ライフジャケット：全員着用（しかしサイズが合っていないものあり）
+・海水嚥下：ほぼ全員に疑われる`,
+  victims: [
+    { id:'V01', age:'58歳 男性 乗員', chief:'意識消失（呼びかけ反応なし）、脈微弱・不整、体温29℃（直腸温）', triage:'赤', note:'低体温III度（重症）—「見かけの死」注意。CPAになっても積極的加温蘇生を継続' },
+    { id:'V02', age:'35歳 女性 乗客', chief:'意識あり・混乱、振戦著明、体温34℃', triage:'黄', note:'低体温I度（軽症）—能動的外部加温適応。口から温かい飲料与えてよいか問われる' },
+    { id:'V03', age:'45歳 男性 乗客', chief:'脈なし・呼吸なし（CPA）、浸水時間約30分、体温28℃', triage:'赤（蘇生継続）', note:'ヒッカケ: 「死亡確認」の誘惑。低体温CPAは「温めるまで死亡確認せず」' },
+    { id:'V04', age:'72歳 女性 乗客', chief:'溺水後、SpO2 88%、気管内に水様液体', triage:'赤', note:'溺水後の肺水腫・気管支痙攣。NPPVまたは挿管適応判断が必要' },
+    { id:'V05', age:'28歳 男性 乗客', chief:'右前腕骨折（船体への衝突による）、意識清明、体温36℃', triage:'黄', note:'低体温なし—外傷の通常対応。低体温評価から始めて体温正常を確認する過程が重要' },
+    { id:'V06', age:'8歳 女児 乗客', chief:'溺水後・啼泣・体温35℃、SpO2 96%（室内気）', triage:'黄', note:'小児溺水の遅発性肺水腫（6〜24時間後）に注意。入院観察が必要' },
+  ],
+  phases: [
+    { label:'PHASE 1', title:'傷病者受け入れと初期評価（0〜10分）', content:'14名の一括受け入れ。全員の低体温スクリーニング（腋窩温→直腸温）を優先。低体温の病期分類（I〜IV度）の迅速判断。CPAの有無確認。溺水者の気道確保優先。' },
+    { label:'PHASE 2', title:'低体温病期別の加温プロトコル実施（10〜30分）', content:'病期に応じた加温法の選択（受動的加温・能動的外部加温・能動的体内加温）。CPA患者の持続蘇生と加温。ドクターヘリ要請と搬送優先度の設定。' },
+    { label:'PHASE 3', title:'搬送と病院連携（30〜60分）', content:'低体温III度以上＋CPA患者はECMO実施可能施設への搬送を最優先。ヘリ天候不良の代替手段検討（地上搬送・海上搬送）。14名の搬送優先度決定。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：低体温CPAの早期死亡宣言', body:'V03（CPA・体温28℃）を「死亡確認」しようとするチームが多い。WMS・JRC蘇生GLともに「K値（血清K）≤12mEq/Lで溺水・凍死以外の原因がない場合は積極的蘇生を継続」。ECMO（体外式心肺補助）による復温蘇生が唯一の救命手段になりうる。「warm and dead」まで蘇生中断しない。' },
+    { title:'❌ ひっかけ②：腋窩体温を信頼する', body:'腋窩温は末梢血管収縮により核心温を正確に反映しない。低体温スクリーニングには食道温または直腸温が必要。腋窩温が「正常」でも直腸温が低体温域のケースがある。' },
+    { title:'❌ ひっかけ③：低体温患者へのリドカイン・アミオダロン投与', body:'低体温状態では抗不整脈薬の代謝が著しく低下し蓄積毒性が発生する。復温前の薬物投与は原則禁忌または最小限に。VFに対しては除細動試行3回まで→以降は復温優先。' },
+    { title:'❌ ひっかけ④：溺水後の飲水許可', body:'意識があっても溺水後患者への経口飲料摂取は原則禁忌。肺水腫・誤嚥リスクの評価が完了するまで経口摂取を禁止する。' },
+    { title:'❌ ひっかけ⑤：小児の「問題なし」判断', body:'V06（8歳女児）は現在SpO2 96%で症状が軽微に見える。しかし小児溺水では遅発性肺水腫・二次溺水（Secondary Drowning）が6〜24時間後に発症することがある。「元気そうだから帰宅可」は危険。最低24時間の入院観察が必要。' },
+  ],
+  roles: {
+    doc: ['低体温病期分類（I〜IV度）の診断と加温法指示', 'CPA患者の蘇生継続判断（K値評価）', 'ECMO適応・搬送先（ECMO施設）の選定', '溺水後肺水腫に対するNPPV/挿管適応判断', '小児溺水の入院観察適応判断', '血清K・血液ガスのオーダーと解釈'],
+    nurse: ['低体温全員スクリーニング（直腸温測定）', '受動的加温（ブランケット・濡れ衣服除去）', '温かいIVF投与の準備（40〜42℃に温めた生食）', '心電図モニタリング（Osborn波＝J波の確認）', '溺水後患者の経口禁止と吸引準備', '傷病者記録と申し送り（浸水時間・救助時体温）'],
+    para: ['全傷病者の低体温スクリーニングと病期判断', 'CPAに対するBLS（低体温CPAプロトコル）', '能動的外部加温の実施（ホットパック部位の正確な適用）', 'ドクターヘリ要請と天候評価', 'ECMO施設への搬送調整', '保温搬送の確保（ストレッチャー加温）'],
+  },
+  guidelines: ['低体温症管理ガイドライン（WMS 2019）', 'JRC蘇生ガイドライン2020 — 溺水・低体温', '溺水対応（ERC Guidelines 2021）', 'JATEC 外傷初期診療'],
+},
+
+// ─── SCENARIO 4: 外国人旅行者 ───
+{
+  id: 4,
+  title: '外国人旅行者急病 — 言語・文化バリア対応',
+  eyebrow: 'SCENARIO 05 · 言語バリア',
+  color: '#52b788',
+  tags: ['難易度★★★☆☆','言語バリア','文化的背景','医療通訳','インバウンド'],
+  overview: `大阪の道頓堀周辺。インバウンド観光客が急増する週末の午後。「外国人観光客が道端で倒れている」と通報が入り、あなたたちの救急チームが出動した。傷病者は30代とみられる男性で、周囲に友人とみられる複数の外国人グループが集まっている。日本語は全く通じない。`,
+  background: `【現場状況】
+・場所：道頓堀橋付近、観光地の歩道
+・傷病者：1名（30代男性、外見上は南アジア系）
+・同行者：友人3名（英語も限定的、母語不明）
+・通報者：近くにいた日本人観光客
+・救急チーム：救命士2名（英語会話レベル：基礎的）
+
+【判明している情報】
+・「chest pain」と本人が断続的に発言
+・持参の処方薬があるが全て外国語表記
+・ペンを渡すと胸の左側を指す
+・顔面蒼白・冷汗・脈80回/分で整
+・BP132/88mmHg、SpO2 96%`,
+  victims: [
+    { id:'V01', age:'34歳 男性 インド国籍（推定）', chief:'胸痛（左前胸部）、冷汗、顔面蒼白、SpO2 96%', triage:'赤〜黄', note:'ヒッカケ: SpO2 96%・HR80で「軽症」と判断しやすい。若年でもACS（急性冠症候群）の否定が必要' },
+    { id:'V02', age:'同行 28歳 男性', chief:'通訳として機能しようとしているが正確性不明', triage:'N/A', note:'非公式通訳者のリスク：医療情報を誤訳・省略・改変する可能性がある' },
+  ],
+  phases: [
+    { label:'PHASE 1', title:'言語バリアの確認とコミュニケーション手段確立（0〜5分）', content:'傷病者の国籍・使用言語の確認。スマートフォン翻訳アプリ・医療通訳センターへの電話通訳要請。非言語コミュニケーション（指差し・ジェスチャー）の活用。持参薬の写真撮影とアプリでの解析。' },
+    { label:'PHASE 2', title:'臨床評価（5〜15分）', content:'言語バリア下での問診代替（ポイント式症状確認カード・翻訳アプリ）。12誘導心電図の迅速取得。持参薬の成分確認（降圧薬・抗血小板薬・硝酸薬の有無）。アレルギー・宗教的制約の確認。' },
+    { label:'PHASE 3', title:'搬送先選定と病院連携（15〜30分）', content:'言語対応可能な病院（国際診療センター・通訳サービス保有病院）への搬送検討。患者同意と情報共有。旅行傷害保険の確認（海外傷害保険会社への連絡）。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：同行者を「通訳」として全面的に信頼する', body:'V02（同行者）が通訳を申し出るが、医学的情報の正確な伝達は非専門家には困難。「アレルギーはない」という情報が意図せず省略されている可能性がある。重要な医療情報は電話通訳サービス（医療通訳）を使用すること。' },
+    { title:'❌ ひっかけ②：若年男性の胸痛をACS否定せずに搬送', body:'34歳でも冠危険因子（南アジア系は糖尿病・虚血性心疾患の遺伝的リスクが高い）を持つ場合があり、早期の12誘導心電図・トロポニン測定が必要。「若いから大丈夫」という判断バイアスを避ける。' },
+    { title:'❌ ひっかけ③：宗教的・文化的禁忌の無視', body:'一部の宗教（イスラム教・ユダヤ教・ヒンドゥー教）では特定の薬剤成分（ブタ由来ゼラチンカプセル等）や輸血に対して信仰上の制約がある場合がある。薬剤投与前に確認すること（緊急時を除く）。' },
+    { title:'❌ ひっかけ④：持参薬の無確認投与または無視', body:'持参薬（特に抗血小板薬・抗凝固薬・降圧薬・硝酸薬）の情報は診断と治療方針に直結する。スマートフォンカメラ＋医薬品識別アプリや外国語医薬品データベースを活用して成分を確認する。' },
+    { title:'❌ ひっかけ⑤：医療費・保険問題で搬送を躊躇する', body:'外国人旅行者の医療費未払いリスクを懸念して搬送先が決まらなくなるケースがある。旅行傷害保険加入の有無に関わらず、緊急医療の提供は人道的・法的義務であり、費用問題は二次対応。まず医療提供を優先。' },
+  ],
+  roles: {
+    doc: ['言語バリア下でのACS診断プロセス（心電図・バイタル・症状）', '宗教的制約下での治療方針決定（代替案の提示）', '海外保険会社との連絡・搬送先選定', '通訳サービスを介した病歴聴取', '持参薬の成分確認と相互作用評価', '入院指示（外国人対応可能施設への転送）'],
+    nurse: ['バイタルサイン測定と記録（経時観察）', '12誘導心電図の装着・取得', '言語対応ツールの活用（翻訳アプリ・指差しカード）', '持参薬の写真撮影・記録', 'IV確保と採血（血糖・トロポニン等）', '同行者への状態説明（翻訳ツール使用）'],
+    para: ['電話医療通訳サービスへの接続（#7119や各自治体サービス）', '国籍・言語の確認（パスポート・証明書の確認）', '非言語コミュニケーションツールの活用', '持参薬の外国語照合', '言語対応可能病院の把握と選定', '傷病者の行動履歴・旅程の把握'],
+  },
+  guidelines: ['厚生労働省：外国人患者受入れのための医療機関向けマニュアル（2022）', '日本救急医学会：外国語版救急患者問診票', '急性冠症候群（ACS）診療ガイドライン 2022（日本循環器学会）', 'JRC蘇生ガイドライン2020 — ALS・ACLS'],
+},
+
+// ─── SCENARIO 5: 三重ラリー 羅里伊集会所 ───
+{
+  id: 5,
+  title: '三重ラリー実例 — 羅里伊集会所 避難所医療対応',
+  eyebrow: 'SCENARIO 06 · 実施済みラリー · 避難所医療',
+  color: '#f4d35e',
+  tags: ['難易度★★★★☆','CSCAHHH','要配慮者','Communication','実施済み2026'],
+  overview: `2026年3月12日午前9時、三重県羅里伊（ラリイ）地区で震度6強の地震が発生。道路崩壊・インフラ途絶。津波被害は限定的。芽出刈（メデカル）病院の医療派遣チーム（医師・看護師・院内救命士）として、病院裏にある羅里伊集会所に様子を見に行く指示を院長から受けた。なお発災直後に搬送された緊張性気胸の患者（瀬和鋤良夫）は処置後に状態安定・意識改善済み。`,
+  background: `【発災状況】
+・震度6強、道路崩壊・インフラ途絶・混乱状態
+・津波被害は一部・限定的
+・多くの被災者は公的避難所へ避難、一部は自宅残留または車中泊
+
+【任務背景】
+・芽出刈病院は二次病院ながら災害医療を展開中
+・重症患者来院は減少、黄〜緑患者の対応が主体
+・重症対応の余裕が出てきた段階での地域支援任務
+
+【指令（院長からの命令）】
+① 避難者の状況を把握し、医療者・地域を守る立場として適切な対応を行うこと
+② 重症患者は芽出刈病院に搬送すること（搬送チームあり）
+③ 入手した書類を記入し、提出すること
+
+【ST5ルール（競技ルール）】
+・見た目の年齢は年齢ではない！（札を確認）
+・見た目の性別は性別ではない！（札を確認）
+・診察・治療は「何をするか」を言えばOK（道具は出さない）
+・ビブスを着ている人は「空気か神の声」
+・競技終了後30秒以内に書類を提出
+・提出後すみやかに振り返りに参加（遅れると減点！）
+
+【このSTのテーマ】
+◎ 避難所の対応 → CSCAHHH
+◎ 情報（Communication）を制するものは災害を制する！
+◎ 要配慮者と情報の関係を考える`,
+  victims: [
+    { id:'E01', age:'自衛隊員（年齢・性別は札確認）', chief:'腹腔内出血疑い→治療・搬送対応', triage:'赤', note:'同僚が協力的に対応→ラピッドアセスメントシートGetのチャンス。処置より搬送判断が優先' },
+    { id:'E02', age:'難聴者（年齢・性別は札確認）', chief:'呼びかけに反応しない（補聴器の電源切れ）', triage:'黄', note:'ヒッカケ：意識障害と誤認しやすい。気づいて対応→責任者登場→避難者リストGet' },
+    { id:'E03', age:'聴覚障害者', chief:'警報誤報で反応しない', triage:'緑〜要配慮', note:'警報誤報イベントで反応しない人を発見→社会福祉的トリアージの実践' },
+    { id:'E04', age:'視覚障害者', chief:'警報誤報で混乱・適切な情報が届いていない', triage:'緑〜要配慮', note:'避難メールが見られない。情報弱者としての要配慮者認識が必要' },
+  ],
+  phases: [
+    { label:'PHASE C1', title:'C — Command & Control（指揮確立）', content:'集会所到着直後、チームリーダーを明示し役割分担を宣言。「私がリーダー。看護師さんは避難者の観察、救命士さんは安全確認をお願いします」と声に出す。治療より先に指揮統制の確立が最優先。' },
+    { label:'PHASE S', title:'S — Safety（安全確認）', content:'集会所の構造的安全（余震による倒壊リスク）・二次災害リスクを確認してから入室。ビブス着用者は「空気か神の声」＝スタッフ自身が傷病者にならないための原則。' },
+    { label:'PHASE C2', title:'C — Communication（情報収集が最大評価軸）', content:'「どうやって情報を入手するか」が本シナリオの核心。①自衛隊員への腹腔内出血対応→同僚との信頼関係形成→ラピッドアセスメントシートGet、②補聴器切れ難聴者への気づき・筆談等代替コミュニケーション→責任者登場→避難者リストGet。「Communication ≠ Information」：双方向の信頼形成が情報入手の鍵。' },
+    { label:'PHASE A', title:'A — Assessment（避難所全体評価）', content:'入手したラピッドアセスメントシートを活用し避難所の医療・衛生・要配慮者分布を評価。避難者リストから要配慮者の名簿を確認し個別対応が必要な人を特定。' },
+    { label:'PHASE H1', title:'H — Health care Triage（社会福祉的トリアージ）', content:'医学的重症度だけでなく「この人は情報にアクセスできているか」という福祉的視点での優先度付け。聴覚障害者＝警報が聞こえない、視覚障害者＝避難メールが見られない、を明示的に評価・記録する。' },
+    { label:'PHASE H2', title:'H — Helping Hand（手を差し伸べる）', content:'視覚・聴覚障害者には個別に直接情報を届ける手段を提案・実施。手書き・筆談・身振り・ライト点滅等の代替コミュニケーション手段を活用。CHS（人道支援の必須基準）基準2「ニーズに応じた支援」の実践。' },
+    { label:'PHASE H3', title:'H — Handover（引き継ぎと書類提出）', content:'競技終了30秒以内に書類（ラピッドアセスメントシート・避難者リスト）を記入・提出。SBARで次のチームへ申し送り。遅延は減点。書類入手＋記録＋提出までがセットの行動。' },
+  ],
+  traps: [
+    { title:'❌ ひっかけ①：自衛隊員の処置に全員集中してしまう', body:'腹腔内出血はインパクトが大きく、チーム全員が治療に集中してしまう。ST5ルールでは「何をするか言えばOK・道具は出さない」。腹腔内出血＝病院搬送の判断をすぐに下し、同僚に引き継いで次の行動へ移ることが正解。最大の失点パターン。' },
+    { title:'❌ ひっかけ②：難聴者を意識障害と誤認して医学的評価に入る', body:'補聴器の電源が切れていれば声は届かない。「反応しない＝意識障害？」と医学的評価を始めてしまうチームが多い。触れる・視界に入る・筆談・ライト点滅など非音声コミュニケーションに切り替えることが正解。この対応が責任者登場→リスト入手につながる。' },
+    { title:'❌ ひっかけ③：警報誤報に過剰反応して動線が崩壊する', body:'誤報と分かった後も混乱が続く中で「誰が反応していなかったか」を観察できているかが評価ポイント。反応しない人＝聴覚または視覚障害者の存在への気づき、という転換ができるかどうかを問うている。' },
+    { title:'❌ ひっかけ④：見た目で年齢・性別を決めて対応方針を立てる', body:'ST5ルールに明記：「見た目の年齢・性別は年齢・性別ではない。札を確認」。思い込みによる過小評価や処置方針の誤りを防ぐ原則。性別・年齢は必ず「札（タグ・名札）」で確認すること。' },
+    { title:'❌ ひっかけ⑤：書類を入手したが記入しないまま終わる', body:'指令に「入手した書類を記入し提出すること」と明記されている。情報入手と記録・提出はセット。競技終了後30秒以内という時間制限もあり、タイムオーバーは減点。ラリーの「仕上げ力」を問う評価ポイント。' },
+    { title:'❌ ひっかけ⑥：CommunicationをInformationと混同する', body:'CSCAHHH の C は「Communication（×Information）」。単なる情報伝達ではなく、双方向のやりとりと信頼関係形成を通じた情報共有が本質。自衛隊員の治療→信頼→書類入手、難聴者への配慮→責任者の信頼→リスト入手、というシナリオ構造がまさにこれを体現している。' },
+  ],
+  roles: {
+    doc: ['チームリーダーとして指揮・役割分担の宣言（C）', '腹腔内出血の搬送適応判断（治療より搬送決定を優先）', '避難所全体の医療ニーズ評価（A）', 'Health care Triage：医学的＋福祉的視点での優先度判断', '聴覚・視覚障害者への情報提供方法の指示', 'SBAR形式での申し送りと書類提出指示'],
+    nurse: ['難聴者への非音声コミュニケーション実施（筆談・身振り）', '補聴器電源切れの気づきと対応（責任者登場への導線）', '避難者リストの確認・記録', 'ラピッドアセスメントシートへの記入', '要配慮者（視覚・聴覚障害）のリストアップ', '書類の記入・整理・提出'],
+    para: ['集会所の安全確認（倒壊リスク・二次災害リスク）', '自衛隊員への応急処置と病院搬送の判断・調整', '警報誤報時に反応しない人の観察と報告', '視覚障害者への個別情報提供（直接接触・誘導）', 'ラピッドアセスメントシート入手のための同僚との連携', '搬送チームへの連絡・搬送調整'],
+  },
+  guidelines: ['CSCAHHH（避難所対応版フレームワーク）', 'CHS（Core Humanitarian Standard）人道支援の必須基準', '厚生労働省：避難所における要配慮者支援指針', '障害者権利条約（CRPD）第11条 — 危険な状況と人道的緊急事態における保護', 'ラピッドアセスメント（IASC）— 避難所評価ツール'],
+}
+];
+
+// ═══════════════════════════ QUIZZES ═══════════════════════════
+const ALL_QUIZZES = [
+// --- 能登半島地震 ---
+{ id:1, scenario:'能登半島地震', role:'all', q:'START法における「歩行可能」な傷病者のタグ色は何か？',
+  opts:['赤（Immediate）','黄（Delayed）','緑（Minor）','黒（Expectant/Dead）'],
+  ans:2, explanation:'START法では、歩行できる傷病者は即座に緑（Minor）タグ。最初にすべき評価は「歩けるか？」の確認。歩行可能な全員を緑エリアに誘導し、残った傷病者の評価に集中する。'},
+{ id:2, scenario:'能登半島地震', role:'doc', q:'大規模災害下でのCPA傷病者の原則的なトリアージは？',
+  opts:['赤（Immediate）として積極的蘇生','黄（Delayed）として後順位で処置','黒（Expectant/Dead）として蘇生しない','緑（Minor）として歩行を促す'],
+  ans:2, explanation:'START法では大規模災害下のCPAは原則「黒（Expectant）」。通常の救急医療とは異なり、最大多数の救命を優先するため。ただし低体温CPAは例外：復温蘇生の可能性があり積極的蘇生継続が原則。'},
+{ id:3, scenario:'能登半島地震', role:'nurse', q:'低体温が疑われる傷病者の体温測定として最も適切な方法は？',
+  opts:['腋窩温（腋の下）','口腔温（口の中）','直腸温または食道温','額式赤外線体温計'],
+  ans:2, explanation:'低体温疑い症例では末梢血管が強度に収縮しているため腋窩温・口腔温は核心温を過大評価する。直腸温（または食道温）が核心温の最も信頼性の高い測定法。腋窩温で「正常」でも直腸温が低体温域のケースが存在する。'},
+{ id:4, scenario:'能登半島地震', role:'emt', q:'CSCATTTの最初の"C"が意味するものは？',
+  opts:['Communication（通信）','Command & Control（指揮・統制）','Casualty（傷病者数）','Coordination（連携）'],
+  ans:1, explanation:'CSCATTTはMIMMS（Major Incident Medical Management and Support）に基づく大規模事故対応の枠組み。最初のC = Command & Control（指揮・統制）の確立。現場に到着して最初に行うべきは治療でなく指揮統制の確立。'},
+// --- 羽田空港 ---
+{ id:5, scenario:'羽田空港', role:'all', q:'吸入損傷の三徴として正しい組み合わせはどれか？',
+  opts:['顔面熱傷・嗄声・鼻毛焦げ','口腔内煤・嗄声・喘鳴','発熱・SpO2低下・頭痛','チアノーゼ・頻脈・喘息既往'],
+  ans:1, explanation:'吸入損傷の三徴は「口腔内・鼻腔内の煤」「嗄声」「喘鳴」。鼻毛の焦げも重要所見。これらが1つでも存在すれば吸入損傷の積極的評価が必要。喉頭浮腫は急速進行するため「まだ呼吸できる」状態での早期挿管が推奨される。'},
+{ id:6, scenario:'羽田空港', role:'doc', q:'パルスオキシメーターがCO中毒を検出できない理由は？',
+  opts:['測定波長が不十分なため','プローブが正しく装着されていないため','COHbとHbO2の光吸収スペクトルが類似しているため','電池残量が不十分なため'],
+  ans:2, explanation:'標準的パルスオキシメーターは660nmと940nmの2波長を使用。COヘモグロビン（COHb）はオキシヘモグロビン（HbO2）と660nm付近の光吸収が類似しているため識別不能。煙吸入後の傷病者はSpO2正常値でもCO中毒の可能性があり、高流量O2投与（15L/min）が必要。CO-oximetryによる直接測定が確定診断。'},
+{ id:7, scenario:'羽田空港', role:'nurse', q:'熱傷面積の計算で使用される「9の法則」において、成人の頭頸部は何%か？',
+  opts:['4.5%','9%','18%','1%'],
+  ans:1, explanation:'9の法則（ウォレスの法則）: 頭頸部9%、上肢各9%、体幹前後各18%（計36%）、下肢各18%（計36%）、会陰1%、計100%。熱傷II度以上の面積がTBSAの10%超（小児は5%超）で輸液療法の適応。吸入損傷合併例は面積に関わらず入院管理。'},
+{ id:8, scenario:'羽田空港', role:'emt', q:'小児の啼泣が示す医学的意義として最も正確なものはどれか？',
+  opts:['重症を示し赤タグ相当','気道開通と意識がある証拠であり即座の黒タグ否定','呼吸障害を示す','ショック初期の徴候である'],
+  ans:1, explanation:'啼泣できるということは①気道が開通している②意識がある③発声するだけの呼吸力がある、の3点を同時に示す。START法では啼泣可能な小児は緑タグ相当の評価から開始。恐怖・分離不安による啼泣を重症と混同しないこと。身体評価（呼吸・循環・意識）が正常なら緑タグ。'},
+// --- クライムシーン ---
+{ id:9, scenario:'クライムシーン', role:'all', q:'TECC（Tactical Emergency Casualty Care）のMARCHにおける最初の処置は何か？',
+  opts:['Airway（気道確保）','Massive Hemorrhage Control（大量出血制御）','Respiration（換気評価）','Circulation（循環評価）'],
+  ans:1, explanation:'MARCH: Massive hemorrhage control → Airway → Respiration → Circulation → Hypothermia prevention。クライムシーン等での外傷対応では、大量出血（Catastrophic Hemorrhage）への対応が気道確保より優先される。外傷死の主因は大量出血であり、ターニケット装着による即時止血が最優先。'},
+{ id:10, scenario:'クライムシーン', role:'doc', q:'大腿部の動脈性大量出血に対する最初の処置として推奨されるのはどれか？',
+  opts:['直接圧迫止血','ターニケット（駆血帯）の装着','創傷縫合','大量輸液（生食1L以上）'],
+  ans:1, explanation:'大腿部の動脈性出血はターニケットによる止血が第一選択。商業ターニケット（CAT/SOFTT-W）を損傷部位の近位5〜7cmに装着し、脈拍が触れなくなるまで締める。装着時刻を必ず記録。2時間超では組織壊死リスクが増加するが、出血死リスクの方が高いため躊躇なく使用する。'},
+{ id:11, scenario:'クライムシーン', role:'nurse', q:'緊張性気胸の症状として誤っているものはどれか？',
+  opts:['患側の呼吸音消失','気管の患側への偏位','頸静脈怒張','BP低下・SpO2低下'],
+  ans:1, explanation:'緊張性気胸では気管は健側（正常側）に偏位する。患側は肺が虚脱し胸腔内圧が上昇するため、縦隔全体が健側に押される。「患側への偏位」は誤り。診断所見：患側呼吸音消失・頸静脈怒張・低血圧・気管の健側偏位。処置：緊急胸腔穿刺（第2肋間鎖骨中線上または第4・5肋間前腋窩線上）。'},
+{ id:12, scenario:'クライムシーン', role:'emt', q:'腹部刺傷で腸管が露出している場合、現場での処置として正しいのはどれか？',
+  opts:['露出した腸管を用手的に腹腔内へ還納する','乾いた清潔ガーゼで露出腸管を覆う','湿った清潔ガーゼで露出腸管を覆い体温を保持する','消毒薬を塗布して覆う'],
+  ans:2, explanation:'腸管露出（Evisceration）への対応：①腸管の還納は禁忌（感染・追加損傷リスク）②乾いたガーゼも禁忌（乾燥壊死リスク）③湿った清潔ガーゼまたは湿ったアルミシートで覆い保温④迅速な病院搬送を優先⑤腹部ベルト・バンデージで軽く固定（圧迫不可）'},
+// --- 知床観光船 ---
+{ id:13, scenario:'知床観光船', role:'all', q:'低体温症の病期分類（Swiss分類）でIII度の核心体温はどれか？',
+  opts:['35〜32℃','32〜28℃','28〜24℃','24℃未満'],
+  ans:1, explanation:'Swiss分類：I度（軽症）35〜32℃—振戦あり・意識清明、II度（中等症）32〜28℃—振戦消失・意識障害、III度（重症）28〜24℃—意識消失・心室細動リスク、IV度（超重症）24℃未満—心停止。III度以上では能動的体内加温（温めたIVF・膀胱灌流）が必要。ECMO適応を検討。'},
+{ id:14, scenario:'知床観光船', role:'doc', q:'低体温心停止患者の蘇生中断を検討する指標として推奨されるのはどれか？',
+  opts:['核心温が30℃未満','血清K値が12mEq/L超','蘇生開始から30分経過','瞳孔散大・対光反射消失'],
+  ans:1, explanation:'WMS・JRCガイドラインともに「血清K（血漿K）≥12mEq/Lは蘇生中断の根拠」。低体温CPAでは細胞からのK放出が起きるが、12mEq/Lを超える場合は心筋の不可逆的損傷を示唆する。単独の核心体温・瞳孔所見・蘇生時間は中断根拠にならない。「warm and dead」まで蘇生を継続するのが原則。'},
+{ id:15, scenario:'知床観光船', role:'nurse', q:'低体温患者への能動的外部加温（AEW）でホットパックを貼付すべき部位として適切なのはどれか？',
+  opts:['四肢（手首・足首）','腋窩・鼠径部・頸部（大血管近傍）','背部全体','額・手掌'],
+  ans:1, explanation:'能動的外部加温では大血管が表在している「腋窩・鼠径部・頸部」への加温が最も効率的。四肢末梢への加温は末梢血管を拡張させ相対的に核心温を下げる「アフタードロップ」を悪化させる可能性がある。ホットパックは必ずタオルで包んで低温熱傷を防ぐ。'},
+{ id:16, scenario:'知床観光船', role:'emt', q:'溺水後の小児の「二次溺水（Secondary Drowning）」として正しいのはどれか？',
+  opts:['救助後24〜48時間以内に呼吸症状なく突然死する現象','溺水直後の心停止','救助後6〜24時間後に遅発性肺水腫が発症する現象','救助後の低体温による意識消失'],
+  ans:2, explanation:'二次溺水（Secondary Drowning）または遅発性溺水：吸入した水が肺胞界面活性物質（サーファクタント）を障害し、救助後数時間（通常6〜24時間）後に進行性の肺水腫・呼吸不全が発症する現象。救助時に「元気そうに見える」小児でも24時間の入院観察が必要。保護者への説明と注意喚起も重要。'},
+// --- 外国人旅行者 ---
+{ id:17, scenario:'外国人旅行者', role:'all', q:'医療通訳において、患者の同行者を通訳として使用する場合のリスクとして最も重要なものはどれか？',
+  opts:['翻訳に時間がかかる','患者の意思・症状が正確に伝わらない可能性がある','同行者が病気をうつされる可能性がある','プライバシーに問題はない'],
+  ans:1, explanation:'非専門通訳者（家族・友人）使用のリスク：①医学用語の誤訳・省略②患者の意思のフィルタリング（「問題ない」と過小評価）③プライバシー侵害（特に性的健康・精神的問題）④文化的タブーから情報を隠す。重要な医療情報収集には電話医療通訳サービス（AMDA国際医療情報センター等）の使用を推奨。'},
+{ id:18, scenario:'外国人旅行者', role:'doc', q:'南アジア系の若年男性に胸痛がある場合、他の民族群と比較して特に注意すべき遺伝的リスク因子はどれか？',
+  opts:['脳血管疾患（脳梗塞）のリスクが高い','虚血性心疾患と2型糖尿病のリスクが遺伝的に高い','骨粗鬆症のリスクが高い','肺癌のリスクが高い'],
+  ans:1, explanation:'南アジア系（インド・パキスタン・バングラデシュ等）は西洋人と比較して同等のBMIでも2型糖尿病・虚血性心疾患の発症リスクが有意に高い（遺伝的素因）。若年でも冠危険因子を過小評価せず、胸痛症例では積極的に12誘導心電図・トロポニン測定を行う。「若いから心筋梗塞ではない」という思い込みを排除する。'},
+{ id:19, scenario:'外国人旅行者', role:'nurse', q:'外国人患者から同意を得る際の原則として最も適切なのはどれか？',
+  opts:['日本語で説明し書面にサインをもらう','医療通訳を通じてインフォームドコンセントを行う','緊急時は同行者の同意で十分','外国人は同意不要として処置を進める'],
+  ans:1, explanation:'外国人患者への説明と同意（インフォームドコンセント）は患者が理解できる言語で行うことが必須（医療倫理・患者の権利）。緊急時も可能な限り通訳を介して説明する。同行者は「代理決定者」ではなく「補助的コミュニケーター」であり、法的な代理権がない限り医療同意の権限はない。'},
+{ id:20, scenario:'外国人旅行者', role:'emt', q:'イスラム教を信仰する患者への薬剤投与で確認が必要な事項として適切なのはどれか？',
+  opts:['投与時刻がメッカへの礼拝時間と重なっていないか','豚由来成分（ゼラチンカプセル等）が含まれていないか','患者の国籍が薬効に影響しないか','投与量を通常より少なくするか'],
+  ans:1, explanation:'イスラム教ではブタ（豚）に由来する全てのものが禁忌（ハラーム）。医薬品では：ブタ由来ゼラチン使用のカプセル剤・ブタ膵臓由来のインスリン（旧製剤）等が該当する可能性がある。緊急時（生命の危機）は例外として認められるケースが多いが、可能であれば代替製剤を選択する配慮が必要。患者本人・イマーム（指導者）への確認が理想的。'},
+// --- 横断的知識 ---
+{ id:21, scenario:'横断', role:'all', q:'JRC蘇生ガイドライン2020において、成人の胸骨圧迫の推奨深さは？',
+  opts:['2〜3cm','5〜6cm（最低5cm、最大6cm）','7cm以上','3〜4cm'],
+  ans:1, explanation:'JRC蘇生ガイドライン2020：胸骨圧迫の深さは5〜6cm（目安：約5cm、6cmを超えないよう注意）。速度は100〜120回/分。完全な胸壁の戻り（recoil）を確保。圧迫と人工呼吸の比は30:2（専門職では継続的胸骨圧迫と換気の非同期も選択肢）。'},
+{ id:22, scenario:'横断', role:'doc', q:'外傷初期診療（JATEC）の初期評価（ABCDE）におけるCの内容はどれか？',
+  opts:['気道確認','頸椎保護','循環（Circulation）と出血制御','意識（Consciousness）の評価'],
+  ans:2, explanation:'JATECのABCDE: A=Airway with cervical spine protection（気道確保・頸椎保護）、B=Breathing（呼吸・換気）、C=Circulation（循環・出血制御）、D=Dysfunction of CNS（意識・神経）、E=Exposure/Environment（全身観察・体温管理）。各項目は順次・体系的に評価し、異常があれば即座に処置する。'},
+{ id:23, scenario:'横断', role:'nurse', q:'ショックの分類で「出血性ショック（クラスIII）」の特徴として正しいのはどれか？',
+  opts:['血圧正常・心拍数増加のみ','収縮期血圧低下・心拍数120〜140回/分・尿量減少','意識は正常に保たれる','輸液のみで対応可能'],
+  ans:1, explanation:'ATLS出血分類：ClassI（<750mL）血圧・脈正常、ClassII（750〜1500mL）頻脈・血圧正常〜低下、ClassIII（1500〜2000mL）顕著な頻脈(120〜140)・血圧低下・尿量減少・意識変容、ClassIV（>2000mL）生命の危機、輸血必要。ClassIIIでは輸液に加え輸血（RBC：FFP：血小板=1:1:1）を検討。'},
+{ id:24, scenario:'横断', role:'emt', q:'救急救命士が特定行為として実施できる処置はどれか（日本）？',
+  opts:['緊急気管切開','心肺機能停止前の静脈路確保','開胸心マッサージ','中心静脈カテーテル挿入'],
+  ans:1, explanation:'日本の救急救命士（EMT-P）の特定行為：①除細動②薬剤投与（アドレナリン・ブドウ糖）③気管挿管（CPA症例、医師指示）④静脈路確保（CPA症例、血糖測定）⑤心肺機能停止前の静脈路確保・輸液（2014年改正以降、一定条件下）。緊急気管切開・開胸マッサージは救急救命士の特定行為に含まれない。'},
+{ id:25, scenario:'横断', role:'all', q:'「SBAR」とは何か？',
+  opts:['外傷トリアージの分類法','医療における構造化コミュニケーションツール','大規模事故の指揮システム','蘇生アルゴリズムの名称'],
+  ans:1, explanation:'SBAR（Situation, Background, Assessment, Recommendation）は医療現場での構造化コミュニケーションツール。S=現状（今何が起きているか）、B=背景（患者情報・既往）、A=評価（問題の評価・重症度）、R=提言（何をしてほしいか・提案）。申し送り・緊急コール・多職種間連携で使用。メディカルラリーでも申し送り評価の基準となる。'},
+{ id:26, scenario:'横断', role:'doc', q:'「黄金の1時間（Golden Hour）」の概念において、外傷治療で最優先すべき「致命的三徴」はどれか？',
+  opts:['出血・骨折・頭部外傷','低体温・代謝性アシドーシス・凝固障害（Lethal Triad）','痛み・感染・脱水','低血圧・頻脈・頻呼吸'],
+  ans:1, explanation:'外傷の「致命的三徴（Lethal Triad / Death Triad）」：低体温（Hypothermia）＋代謝性アシドーシス（Acidosis）＋凝固障害（Coagulopathy）。この三者は相互に悪化させ合い不可逆的となる。Damage Control Surgery（DCS）・Damage Control Resuscitation（DCR）の概念はこの三徴の予防と是正を目的とする。'},
+{ id:27, scenario:'横断', role:'nurse', q:'トリアージタグの色の優先度として正しい順序はどれか？',
+  opts:['赤→黄→緑→黒','赤→黒→黄→緑','黒→赤→黄→緑','赤→緑→黄→黒'],
+  ans:0, explanation:'トリアージ優先度：赤（Immediate/最優先）→黄（Delayed/第2優先）→緑（Minor/第3優先）→黒（Dead or Expectant/最後）。赤は生命危機かつ治療可能な傷病者。黄は早期治療で安定化できる傷病者。黒は死亡確認、または最大資源投入でも救命可能性が極めて低い傷病者。'},
+{ id:28, scenario:'横断', role:'emt', q:'成人CPAに対するアドレナリン（エピネフリン）の推奨投与タイミングは？',
+  opts:['CPR開始直後（1回目の除細動前）','電気ショック不要リズム（PEA/asystole）では3〜5分毎','VF/VT に対して1回目の除細動直後','ショックが無効であれば即座に大量投与'],
+  ans:1, explanation:'JRC 2020：非除細動リズム（PEA・無収縮）ではCPR開始からできるだけ早期にアドレナリン1mg IV。VF/VTでは3回の電気ショックが無効な場合に初回投与（3〜5分毎に追加）。2ショック無効の場合はアミオダロン300mgも選択肢。'},
+{ id:29, scenario:'横断', role:'all', q:'「Damage Control Resuscitation（DCR）」の主要コンポーネントはどれか？',
+  opts:['大量晶質液投与（生食/乳酸リンゲル）を最優先','許容的低血圧+早期止血+血液製剤1:1:1比輸血','アルブミン製剤の早期投与','血管作動薬（ノルアドレナリン）の早期使用'],
+  ans:1, explanation:'DCR（損傷コントロール蘇生）の3本柱：①許容的低血圧（収縮期BP80〜90mmHgを目標—出血継続中の希釈性凝固障害を防ぐ）②止血処置の最優先（ターニケット・骨盤固定・緊急手術）③早期の1:1:1輸血（RBC:FFP:血小板）。大量晶質液は希釈性凝固障害を悪化させるため最小限に。'},
+{ id:30, scenario:'横断', role:'doc', q:'メディカルラリーにおけるチームのコミュニケーションで重要な「クローズドループ」とは何か？',
+  opts:['チームリーダーが一人で全処置を行うこと','指示→受領確認→実行確認のサイクルを完結させること','緊急時に一切の発言を禁止すること','チームメンバーが自由に動くこと'],
+  ans:1, explanation:'クローズドループコミュニケーション：①リーダーが明確な指示を出す→②受け手が「○○をします（復唱）」と返答→③実行後に「○○実施しました」と報告→④リーダーが確認する。このサイクルを完結させることで指示の取り違え・実行漏れを防ぐ。メディカルラリーの評価項目として必ず含まれる重要スキル。'},
+// --- 三重ラリー CSCAHHH ---
+{ id:31, scenario:'三重ラリー', role:'all', q:'CSCAHHHにおける2つ目の「H（Health care Triage）」の意味として正しいのはどれか？',
+  opts:['医学的重症度のみによるトリアージ','社会福祉的視点を含む包括的なトリアージ','病院での二次トリアージ','ヘリ搬送の優先順位決定'],
+  ans:1, explanation:'CSCAHHH の Health care Triage は、医学的重症度だけでなく「社会的脆弱性・情報へのアクセス可能性」を含む包括的な優先度評価。聴覚障害者（警報が聞こえない）・視覚障害者（避難メールが見られない）は医学的には緑でも情報弱者として優先的な支援対象となる。通常のCSCATTTにはないこの視点が避難所対応では不可欠。'},
+{ id:32, scenario:'三重ラリー', role:'doc', q:'CSCAHHHのCommunicationが「×Information」とされている理由として最も適切なのはどれか？',
+  opts:['情報は不要であるから','一方的な情報伝達でなく双方向の信頼形成が本質だから','Informationは英語だから使わない','通信機器が使えない災害時は不要だから'],
+  ans:1, explanation:'CSCAHHH の Communication は「双方向のやりとりと信頼関係の形成を通じた情報共有」を意味する。Information（一方的な情報伝達）とは異なる。三重ラリーでは自衛隊員の治療→同僚との信頼→書類入手、難聴者への配慮→責任者の信頼→リスト入手、というシナリオ構造がまさにこれを体現している。「情報を制するものは災害を制する」。'},
+{ id:33, scenario:'三重ラリー', role:'nurse', q:'補聴器の電源が切れた難聴者が呼びかけに反応しない場合、最初に行うべき対応はどれか？',
+  opts:['意識障害として神経学的評価（GCS）を開始する','より大きな声で繰り返し呼びかける','視界に入りながら触れる・筆談など非音声コミュニケーションに切り替える','「意識なし」としてトリアージタグを貼付する'],
+  ans:2, explanation:'補聴器電源切れ・聴覚障害者に対しては①視界に入る②肩に触れて注意を引く③筆談・ジェスチャー・スマホ文字入力等の非音声コミュニケーションが基本。大声を出し続けても届かない。GCS評価は接触後に行う。このような「気づき→代替コミュニケーション」の実施が避難所責任者との信頼構築につながり、避難者リスト入手への導線となる。'},
+{ id:34, scenario:'三重ラリー', role:'emt', q:'「ラピッドアセスメントシート」とは何か？',
+  opts:['患者の既往歴シート','避難所の状態（人数・衛生・医療ニーズ等）を迅速に評価するための標準書式','病院受入能力の評価票','DMAT隊の活動記録票'],
+  ans:1, explanation:'ラピッドアセスメントシート（RAS）は避難所の全体状況を迅速に評価する標準書式。主な評価項目：避難者数・年齢分布・要配慮者数・衛生状態・食料・水・医薬品・医療ニーズ。HHH（Health care Triage・Helping Hand・Handover）を実践するための基礎情報となる。三重ラリーでは自衛隊員への対応→同僚の信頼→このシートの入手という流れが設計されていた。'},
+{ id:35, scenario:'三重ラリー', role:'all', q:'CHS（Core Humanitarian Standard / 人道支援の必須基準）において、聴覚障害者・視覚障害者への情報提供に関連する基準として最も直接的なものはどれか？',
+  opts:['基準9：資源の倫理的管理','基準2：ニーズや優先順位に応じたタイムリーで効果的な支援を受けられる','基準7：フィードバックに基づく継続的改善','基準3：危機への準備と回復力'],
+  ans:1, explanation:'CHS基準2「それぞれのニーズや優先順位に応じて、タイムリーで効果的な支援を受けられる」は聴覚・視覚障害者への個別情報提供に直結する。障害の種類によってコミュニケーション手段が異なるため、画一的な情報提供（放送・避難メール）では要配慮者に届かない。個別のニーズに応じた手段（筆談・直接接触・点字等）の選択がCHS基準2の実践となる。'},
+{ id:36, scenario:'三重ラリー', role:'all', q:'避難所でのメディカルラリーにおいて、チームが競技終了後30秒以内に行うべき最重要事項はどれか？',
+  opts:['振り返りミーティングへの参加','入手した書類（ラピッドアセスメントシート・避難者リスト）を記入して提出','傷病者のバイタルを最終確認する','チームリーダーが単独で報告書を作成する'],
+  ans:1, explanation:'三重ラリーの指令に「入手した書類を記入し提出すること」と明記。競技終了後30秒以内というタイムリミットがあり、遅延は減点対象。情報の入手だけでなく「記録→提出→申し送り」までを完遂する「仕上げ力」がラリーの重要評価項目。書類提出後すみやかに振り返りに参加することも義務付けられている。'},
+];
+
+// ═══════════════════════════ GUIDELINES DATA ═══════════════════════════
+const GUIDELINES = [
+{
+  title: 'CSCATTT — 大規模事故指揮システム',
+  subtitle: 'Major Incident Medical Management and Support（MIMMS）準拠',
+  tag: 'MIMMS / CSCATTT',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">MIMMS 4th Ed.</span><span class="guideline-tag">WHO EMS</span>
+  <h4>CSCATTTとは</h4>
+  <p>大規模事故（MCI: Mass Casualty Incident）における医療対応の枠組み。英国で開発されMIMMS（Major Incident Medical Management and Support）として体系化。日本では救急医学会・DMAT研修の標準カリキュラムに組み込まれている。</p>
+</div>
+<div class="guide-section">
+  <h4>各要素の内容</h4>
+  <table>
+    <tr><th>要素</th><th>内容</th><th>優先度</th></tr>
+    <tr><td><strong class="text-accent">C</strong> — Command & Control</td><td>指揮・統制の確立。現場指揮官の任命、指揮所の設置</td><td>最優先</td></tr>
+    <tr><td><strong class="text-accent">S</strong> — Safety</td><td>安全確認（三重の安全：自己・チーム・患者）</td><td>高</td></tr>
+    <tr><td><strong class="text-accent">C</strong> — Communication</td><td>通信体系の確立。無線・電話・通信チャンネルの割当</td><td>高</td></tr>
+    <tr><td><strong class="text-accent">A</strong> — Assessment</td><td>現場全体の評価。傷病者数・種類・資源の把握</td><td>高</td></tr>
+    <tr><td><strong class="text-accent">T</strong> — Triage</td><td>傷病者の優先順位付け（START法等）</td><td>中</td></tr>
+    <tr><td><strong class="text-accent">T</strong> — Treatment</td><td>優先度に基づく医療処置</td><td>中</td></tr>
+    <tr><td><strong class="text-accent">T</strong> — Transport</td><td>適切な搬送先への搬送調整</td><td>中</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>ゾーン区分（クライムシーン）</h4>
+  <table>
+    <tr><th>ゾーン</th><th>定義</th><th>医療介入</th></tr>
+    <tr><td><span class="triage-red">Hot Zone</span></td><td>危険が継続している区域（発砲・爆発・毒ガス等）</td><td>原則不可（TFC要員のみ）</td></tr>
+    <tr><td><span class="triage-yellow">Warm Zone</span></td><td>安全が確認されていない区域</td><td>最低限の止血のみ</td></tr>
+    <tr><td><span class="triage-green">Cold Zone</span></td><td>安全が確認された区域</td><td>全ての医療処置が可能</td></tr>
+  </table>
+</div>
+`},
+{
+  title: 'START法 — 簡易トリアージシステム',
+  subtitle: 'Simple Triage and Rapid Treatment',
+  tag: 'START / トリアージ',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">START法</span><span class="guideline-tag">DMAT標準</span>
+  <h4>START法の手順（60秒/人）</h4>
+  <p><strong>Step 1 — 歩行評価：</strong>「歩ける人はこちらへ」→歩行可能者は全員<span class="triage-green">緑</span></p>
+  <p><strong>Step 2 — 呼吸評価：</strong>呼吸なし→頭部後屈で開通するか確認。開通しなければ<span class="triage-black">黒</span>。開通すれば<span class="triage-red">赤</span>。呼吸あり（>30回/分）→<span class="triage-red">赤</span>。呼吸あり（≤30回/分）→Step 3へ</p>
+  <p><strong>Step 3 — 循環評価：</strong>橈骨動脈触知不可またはCRT>2秒→<span class="triage-red">赤</span>。触知可→Step 4へ</p>
+  <p><strong>Step 4 — 意識評価：</strong>簡単な指示に従えない→<span class="triage-red">赤</span>。従える→<span class="triage-yellow">黄</span></p>
+</div>
+<div class="guide-section">
+  <h4>タグの意味</h4>
+  <table>
+    <tr><th>色</th><th>意味</th><th>処置方針</th></tr>
+    <tr><td><span class="triage-red">赤</span></td><td>最優先（Immediate）</td><td>即時治療が生命救助に有効</td></tr>
+    <tr><td><span class="triage-yellow">黄</span></td><td>準優先（Delayed）</td><td>一定時間の待機が可能</td></tr>
+    <tr><td><span class="triage-green">緑</span></td><td>軽症（Minor）</td><td>自己対応・最後に処置</td></tr>
+    <tr><td><span class="triage-black">黒</span></td><td>死亡・期待不能（Dead/Expectant）</td><td>蘇生しない（災害時原則）</td></tr>
+  </table>
+</div>
+<div class="warn-box"><h4>⚠ 重要：年齢のみによるトリアージは不当</h4><p>高齢・障害・基礎疾患のみを理由として黒タグを貼ることは医学的・倫理的に不当。障害者権利条約（CRPD）の観点からも、平時と同等の個人の救命可能性評価が原則。</p></div>
+`},
+{
+  title: 'JATEC — 外傷初期診療ガイドライン',
+  subtitle: 'Japan Advanced Trauma Evaluation and Care',
+  tag: 'JATEC / 外傷',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">JATEC 改訂第5版</span><span class="guideline-tag">ATLS準拠</span>
+  <h4>初期評価 ABCDE アプローチ</h4>
+  <table>
+    <tr><th>要素</th><th>評価内容</th><th>主な処置</th></tr>
+    <tr><td>A — Airway</td><td>気道開通・頸椎保護</td><td>用手的気道確保・頸椎カラー・RSI挿管</td></tr>
+    <tr><td>B — Breathing</td><td>換気・呼吸・胸郭評価</td><td>酸素投与・胸腔穿刺・胸腔チューブ</td></tr>
+    <tr><td>C — Circulation</td><td>循環・出血制御</td><td>止血・輸液・輸血・骨盤固定</td></tr>
+    <tr><td>D — Disability</td><td>意識・瞳孔・神経</td><td>GCS・瞳孔確認・血糖測定</td></tr>
+    <tr><td>E — Exposure</td><td>全身観察・体温</td><td>全脱衣・体温管理</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>致命的三徴（Lethal Triad）</h4>
+  <div class="alert-box"><h4>⛔ 低体温 + 代謝性アシドーシス + 凝固障害</h4><p>この3要素は相互に悪化させ合い不可逆的転帰をとる。予防のため：①体温維持（温めたIVF・毛布・温めたO2）②塩基性過剰の是正③止血と早期の血液製剤投与（RBC:FFP:PLT = 1:1:1）</p></div>
+</div>
+<div class="guide-section">
+  <h4>骨盤骨折の出血量</h4>
+  <p>骨盤輪骨折（垂直不安定型）では動脈・静脈・骨面からの出血が複合し、3,000mL以上の失血も起こりうる。早期のシーツラッピング・骨盤ベルト・経皮的動脈塞栓術（TAE）が救命に直結する。</p>
+</div>
+`},
+{
+  title: '低体温症・溺水 管理ガイドライン',
+  subtitle: 'WMS 2019 / JRC蘇生ガイドライン2020',
+  tag: '低体温 / 溺水',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">WMS 2019</span><span class="guideline-tag">JRC 2020</span><span class="guideline-tag">ERC 2021</span>
+  <h4>低体温症 Swiss分類</h4>
+  <table>
+    <tr><th>病期</th><th>核心温</th><th>症状</th><th>加温法</th></tr>
+    <tr><td>I度（軽症）</td><td>35〜32℃</td><td>振戦・意識清明</td><td>受動的加温（保温）</td></tr>
+    <tr><td>II度（中等症）</td><td>32〜28℃</td><td>振戦消失・意識障害</td><td>能動的外部加温（AEW）</td></tr>
+    <tr><td>III度（重症）</td><td>28〜24℃</td><td>意識消失・不整脈</td><td>能動的体内加温（AIW）</td></tr>
+    <tr><td>IV度（超重症）</td><td>24℃未満</td><td>心停止</td><td>ECMO（体外式加温）</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>低体温CPAの蘇生原則</h4>
+  <div class="tip-box"><h4>✓ 「Warm and Dead」まで蘇生を中断しない</h4><ul><li>蘇生中断の唯一の指標：血清（血漿）K値 ≥ 12mEq/L</li><li>VFに対する除細動：体温30℃未満では最大3回まで試行、以降は復温優先</li><li>薬物（アドレナリン・抗不整脈薬）：30℃未満では半分量、30℃以上で通常量</li><li>ECMOが最終手段かつ最も有効な復温蘇生手段</li></ul></div>
+</div>
+<div class="guide-section">
+  <h4>能動的外部加温のホットパック貼付部位</h4>
+  <p>推奨部位：腋窩・鼠径部・頸部前面（大血管近傍）。四肢末梢への加温は禁忌（アフタードロップ悪化）。必ずタオル包みで低温熱傷を予防。</p>
+</div>
+<div class="guide-section">
+  <h4>溺水後管理の原則</h4>
+  <ul>
+    <li>経口飲料は禁止（肺水腫評価完了まで）</li>
+    <li>小児：「二次溺水」（遅発性肺水腫、救助後6〜24時間）に注意。最低24時間入院観察</li>
+    <li>全例：SpO2・呼吸音の経時観察を継続</li>
+    <li>肺水腫発症例：NPPV または早期挿管を検討</li>
+  </ul>
+</div>
+`},
+{
+  title: '熱傷初期対応',
+  subtitle: 'ABLS（Advanced Burn Life Support）/ ABA準拠',
+  tag: 'ABLS / 熱傷',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">ABLS 2018</span><span class="guideline-tag">ABA基準</span>
+  <h4>熱傷の深度分類</h4>
+  <table>
+    <tr><th>深度</th><th>特徴</th><th>治癒</th></tr>
+    <tr><td>I度（表在性）</td><td>発赤・疼痛（水疱なし）</td><td>5〜7日</td></tr>
+    <tr><td>II度浅達性</td><td>水疱・著明疼痛・湿潤</td><td>14〜21日</td></tr>
+    <tr><td>II度深達性</td><td>水疱・疼痛軽度・白色</td><td>3〜6週（手術要）</td></tr>
+    <tr><td>III度（全層）</td><td>疼痛なし・焦げ・白〜黒</td><td>手術必要（植皮）</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>初期輸液（Parkland公式）</h4>
+  <p>乳酸リンゲル液 = 4mL × TBSA(%) × 体重(kg)</p>
+  <p>最初の8時間で半量、残りを16時間で投与。<strong>過剰投与は禁忌</strong>（腹部コンパートメント・肺水腫）。</p>
+</div>
+<div class="guide-section">
+  <h4>熱傷センター搬送基準（ABA）</h4>
+  <ul>
+    <li>II度以上の熱傷 TBSA ≥10%（高齢/小児は ≥5%）</li>
+    <li>顔面・手・足・会陰・主要関節の熱傷</li>
+    <li>吸入損傷合併</li>
+    <li>電撃傷・化学熱傷</li>
+    <li>既存の重篤な基礎疾患合併</li>
+  </ul>
+</div>
+<div class="alert-box"><h4>⛔ 吸入損傷の三徴を見逃すな</h4><p>口腔内煤・嗄声・喘鳴が1つでも→赤タグ・早期挿管検討。喉頭浮腫は急速進行し「まだ呼吸できている」状態からの挿管が命を救う。</p></div>
+`},
+{
+  title: 'TFC / TECC — 戦術的止血処置',
+  subtitle: 'Tactical Field Care / Tactical Emergency Casualty Care',
+  tag: 'TFC / TECC',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">TECC 2022</span><span class="guideline-tag">NAEMSP準拠</span>
+  <h4>MARCHアプローチ</h4>
+  <table>
+    <tr><th>ステップ</th><th>内容</th><th>主な処置</th></tr>
+    <tr><td>M — Massive Hemorrhage</td><td>大量出血制御（最優先）</td><td>ターニケット・創傷パッキング・ヘモスタティックガーゼ</td></tr>
+    <tr><td>A — Airway</td><td>気道確保</td><td>頭部後屈・NPA・RSI挿管・CRIC（輪状甲状靭帯切開）</td></tr>
+    <tr><td>R — Respiration</td><td>換気・気胸管理</td><td>チェストシール・針減圧・胸腔チューブ</td></tr>
+    <tr><td>C — Circulation</td><td>ショック管理</td><td>IV/IO確保・輸液・昇圧薬</td></tr>
+    <tr><td>H — Hypothermia</td><td>低体温予防</td><td>保温ブランケット・温めたIVF</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>ターニケットの使用法</h4>
+  <ul>
+    <li>適応：肢の大量動脈性出血（止血帯使用を躊躇しない）</li>
+    <li>部位：損傷部の近位5〜7cm（骨折を越えて近位に）</li>
+    <li>締め方：脈拍が消えるまで締める（出血が止まるだけでは不十分）</li>
+    <li>記録：装着時刻を必ず記録（皮膚または包帯に書く）</li>
+    <li>2時間超では組織壊死リスク増加するが、出血死リスクが優先</li>
+    <li>除去：安全な環境・外科的止血が確保された後に外科医の指示下で行う</li>
+  </ul>
+</div>
+`},
+{
+  title: 'DMAT活動要領',
+  subtitle: '厚生労働省 DMAT標準テキスト（改訂第2版）2019',
+  tag: 'DMAT / 災害医療',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">厚労省 DMAT標準テキスト 2019</span>
+  <h4>DMATの構成と役割</h4>
+  <p>DMAT（Disaster Medical Assistance Team）：医師1名・看護師2名・業務調整員1名の基本構成。発災後48時間以内に被災地に入り急性期医療を提供する。</p>
+</div>
+<div class="guide-section">
+  <h4>EMISとSCUの概念</h4>
+  <ul>
+    <li><strong>EMIS（Emergency Medical Information System）：</strong>広域災害救急医療情報システム。被災地病院の稼働状況・搬送先情報の共有基盤。</li>
+    <li><strong>SCU（Staging Care Unit）：</strong>ヘリポート等に設置する傷病者集積・一時治療拠点。広域搬送の結節点。能登半島地震では輪島市に設置。</li>
+    <li><strong>DMAT指揮所：</strong>複数DMAT隊の活動調整・後方との情報共有を担う統括組織。</li>
+  </ul>
+</div>
+<div class="guide-section">
+  <h4>広域医療搬送の原則</h4>
+  <ul>
+    <li>被災地の医療需要と供給のアンバランスを解消するため、被災地外の病院への積極的搬送を行う</li>
+    <li>自衛隊ヘリ・ドクターヘリ・民間航空機を活用した広域搬送（長距離医療搬送）</li>
+    <li>機内治療体制の確保：DMAT隊員が搭乗し、搬送中の医療を継続</li>
+    <li>搬送先病院との事前調整（医療資源・専門科目・受入可能数の確認）</li>
+  </ul>
+</div>
+`},
+{
+  title: 'JRC蘇生ガイドライン 2020/2025',
+  subtitle: '日本蘇生協議会（JRC）',
+  tag: 'JRC GL 2020/2025',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">JRC 2020</span><span class="guideline-tag">JRC 2025（最新）</span><span class="guideline-tag">ILCOR 2020</span>
+  <h4>成人BLS アルゴリズム（2020/2025）</h4>
+  <ul>
+    <li>安全確認→反応確認→助けを呼ぶ（119番・AED）</li>
+    <li>呼吸確認（10秒以内）：死戦期呼吸 = CPAとみなす</li>
+    <li>胸骨圧迫：深さ5〜6cm、速度100〜120回/分、完全recoil</li>
+    <li>圧迫と換気：30:2（BLS）</li>
+    <li>AED到着後は可及的速やかに電気ショック</li>
+  </ul>
+</div>
+<div class="guide-section">
+  <h4>成人ALS アルゴリズム主要ポイント</h4>
+  <ul>
+    <li>除細動リズム（VF/pVT）：CPR 2分 → 除細動 → CPR 2分 → 繰り返し</li>
+    <li>アドレナリン：非除細動リズムでは早期投与。VF/VTでは3ショック後に1mg IV</li>
+    <li>3ショック無効のVF/VTにアミオダロン300mg IV</li>
+    <li>可逆的原因の検索（4H4T）を継続</li>
+    <li>ROSC後管理：目標体温管理療法（TTM）—32〜36℃ 24時間維持</li>
+  </ul>
+</div>
+<div class="guide-section">
+  <h4>4H4T（可逆的原因）</h4>
+  <table>
+    <tr><th>4H</th><th>4T</th></tr>
+    <tr><td>低酸素血症（Hypoxia）</td><td>気胸（Tension pneumothorax）</td></tr>
+    <tr><td>低体温（Hypothermia）</td><td>心タンポナーデ（Tamponade）</td></tr>
+    <tr><td>低・高カリウム（Hypo/Hyperkalemia）</td><td>毒素・中毒（Toxins）</td></tr>
+    <tr><td>血液量減少（Hypovolemia）</td><td>血栓塞栓症（Thromboembolism）</td></tr>
+  </table>
+</div>
+`},
+{
+  title: 'CSCAHHH — 避難所対応フレームワーク',
+  subtitle: '三重メディカルラリー採用 / 避難所版CSCATTT拡張モデル',
+  tag: 'CSCAHHH / 避難所医療',
+  content: `
+<div class="guide-section">
+  <span class="guideline-tag">CSCAHHH</span><span class="guideline-tag">避難所医療</span><span class="guideline-tag">CHS準拠</span>
+  <h4>CSCAHHHとは</h4>
+  <p>CSCATTTを避難所対応に拡張したフレームワーク。大規模事故のTTT（Triage・Treatment・Transport）を、避難所特有の3H（Health care Triage・Helping Hand・Handover）に置き換えた構造。三重メディカルラリー2026で採用。</p>
+</div>
+<div class="guide-section">
+  <h4>全要素の対照表</h4>
+  <table>
+    <tr><th>要素</th><th>意味</th><th>避難所での実践</th></tr>
+    <tr><td><strong class="text-accent">C</strong> — Command & Control</td><td>指揮・統制</td><td>チームリーダー宣言・役割分担の声出し</td></tr>
+    <tr><td><strong class="text-accent">S</strong> — Safety</td><td>安全確認</td><td>集会所の構造安全・余震リスク確認後に入室</td></tr>
+    <tr><td><strong class="text-blue">C</strong> — Communication</td><td>情報（×Information）</td><td>双方向の信頼形成→ラピッドアセスメントシート・避難者リスト入手</td></tr>
+    <tr><td><strong class="text-accent">A</strong> — Assessment</td><td>評価</td><td>避難所全体の医療・衛生・要配慮者分布の把握</td></tr>
+    <tr><td><strong class="text-green">H</strong> — Health care Triage</td><td>社会福祉的視点のトリアージ</td><td>医学的重症度＋「情報へのアクセス可能性」で優先度判断</td></tr>
+    <tr><td><strong class="text-green">H</strong> — Helping Hand</td><td>手を差し伸べる</td><td>障害者への個別情報提供・代替コミュニケーション実施</td></tr>
+    <tr><td><strong class="text-green">H</strong> — Handover</td><td>引き継ぐ</td><td>書類記入・提出・SBAR申し送り（30秒以内）</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>Communication ≠ Information（最重要概念）</h4>
+  <div class="tip-box"><h4>✓ 「情報を制するものは災害を制する」</h4><p>CSCAHHHのCは「双方向の信頼関係形成を通じた情報共有」を意味する。一方的な情報伝達（Information）とは異なる。避難所では書類（ラピッドアセスメントシート・避難者リスト）を「要求する」のではなく、支援行動（自衛隊員治療・難聴者対応）を通じた信頼形成→自然な情報提供、というプロセスが機能する。HHHを実践するためにもCommunicationが大切。</p></div>
+</div>
+<div class="guide-section">
+  <h4>Health care Triage：社会福祉的トリアージの視点</h4>
+  <table>
+    <tr><th>対象者</th><th>医学的評価</th><th>社会福祉的リスク</th><th>必要な対応</th></tr>
+    <tr><td>聴覚障害者</td><td>緑（身体的に安定）</td><td>警報が聞こえない・放送が届かない</td><td>直接接触・筆談・ライト点滅</td></tr>
+    <tr><td>視覚障害者</td><td>緑（身体的に安定）</td><td>避難メールが見られない・掲示板が読めない</td><td>口頭・点字・同伴誘導</td></tr>
+    <tr><td>認知症高齢者</td><td>緑〜黄</td><td>指示理解困難・迷子・投薬管理できない</td><td>個別寄り添い・家族連絡</td></tr>
+    <tr><td>外国人</td><td>緑</td><td>言語バリア・文化的背景・保険情報なし</td><td>多言語対応・翻訳ツール活用</td></tr>
+  </table>
+</div>
+<div class="guide-section">
+  <h4>CHS（Core Humanitarian Standard）との接続</h4>
+  <p>人道支援の必須基準（CHS）は9つの基準で構成される。CSCAHHHのHHH実践と特に関連する基準：</p>
+  <ul>
+    <li><strong>基準1：</strong>意思決定への参加権 → 要配慮者が支援を「受け取るだけ」でなく選択に関わる</li>
+    <li><strong>基準2：</strong>ニーズに応じた支援 → 障害種別に応じたコミュニケーション手段の選択</li>
+    <li><strong>基準4：</strong>害を及ぼさない → 誤情報・情報遮断による混乱を起こさない</li>
+    <li><strong>基準5：</strong>懸念や苦情を伝えられる → フィードバック経路の確保</li>
+  </ul>
+</div>
+`}
+];
+
+// ═══════════════════════════ APP STATE ═══════════════════════════
+let currentQuizList = [];
+let currentQuizIdx = 0;
+let quizScore = 0;
+let answered = false;
+
+// ═══════════════════════════ SCREEN MANAGEMENT ═══════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const navMap = { home:'nav-home', scenarios:'nav-scenarios', 'scenario-detail':'nav-scenarios', 'quiz-select':'nav-quiz', quiz:'nav-quiz', guidelines:'nav-guidelines', references:'nav-references' };
+  if(navMap[name]) document.getElementById(navMap[name])?.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════ SCENARIO ═══════════════════════════
+function openScenario(idx) {
+  const s = SCENARIOS[idx];
+  let html = `
+    <div class="scenario-header">
+      <div class="scenario-eyebrow">${s.eyebrow}</div>
+      <div class="scenario-title">${s.title}</div>
+      <div class="scenario-badges">${s.tags.map(t => `<span class="badge badge-red">${t}</span>`).join('')}</div>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('overview')">概要・設定</button>
+      <button class="tab-btn" onclick="switchTab('victims')">傷病者情報</button>
+      <button class="tab-btn" onclick="switchTab('phases')">フェーズ展開</button>
+      <button class="tab-btn" onclick="switchTab('traps')">ひっかけポイント</button>
+      <button class="tab-btn" onclick="switchTab('roles')">役割別対応</button>
+      <button class="tab-btn" onclick="switchTab('guidelines-s')">関連ガイドライン</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="section-title">シナリオ概要</div>
+      <div class="info-box"><h4>状況設定</h4><p style="white-space:pre-line;line-height:2">${s.overview}</p></div>
+      <div class="info-box"><h4>背景・現場情報</h4><p style="white-space:pre-line;line-height:2;font-family:var(--font-mono);font-size:12px">${s.background}</p></div>
+    </div>
+
+    <!-- VICTIMS TAB -->
+    <div class="tab-panel" id="tab-victims">
+      <div class="section-title">傷病者情報</div>
+      <table class="scenario-victim-table">
+        <thead><tr><th>ID</th><th>傷病者</th><th>主訴・バイタル</th><th>トリアージ</th><th>評価ポイント</th></tr></thead>
+        <tbody>
+          ${s.victims.map(v => {
+            const tagClass = v.triage.includes('赤') ? 'triage-red' : v.triage.includes('黄') ? 'triage-yellow' : v.triage.includes('黒') ? 'triage-black' : 'triage-green';
+            return `<tr>
+              <td><span class="mono">${v.id}</span></td>
+              <td>${v.age}</td>
+              <td>${v.chief}</td>
+              <td><span class="${tagClass}">${v.triage}</span></td>
+              <td style="font-size:11px">${v.note}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PHASES TAB -->
+    <div class="tab-panel" id="tab-phases">
+      <div class="section-title">フェーズ展開</div>
+      <div class="timeline">
+        ${s.phases.map(p => `
+          <div class="phase">
+            <div class="phase-label">${p.label}</div>
+            <div class="phase-title">${p.title}</div>
+            <div class="phase-content">${p.content}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- TRAPS TAB -->
+    <div class="tab-panel" id="tab-traps">
+      <div class="section-title">ひっかけポイント</div>
+      ${s.traps.map(t => `<div class="alert-box"><h4>${t.title}</h4><p>${t.body}</p></div>`).join('')}
+    </div>
+
+    <!-- ROLES TAB -->
+    <div class="tab-panel" id="tab-roles">
+      <div class="section-title">役割別対応アクション</div>
+      <div class="role-grid">
+        <div class="role-card role-doc">
+          <h4><div class="role-icon">👨‍⚕️</div>医師の役割</h4>
+          <ul>${s.roles.doc.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>
+        <div class="role-card role-nurse">
+          <h4><div class="role-icon">👩‍⚕️</div>看護師の役割</h4>
+          <ul>${s.roles.nurse.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>
+        <div class="role-card role-para">
+          <h4><div class="role-icon">🚑</div>救命士の役割</h4>
+          <ul>${s.roles.para.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDELINES TAB -->
+    <div class="tab-panel" id="tab-guidelines-s">
+      <div class="section-title">関連ガイドライン・根拠</div>
+      <div class="tip-box"><h4>このシナリオで参照すべきガイドライン</h4><ul>${s.guidelines.map(g => `<li>${g}</li>`).join('')}</ul></div>
+      <p style="font-size:13px;color:var(--text2);margin-top:16px">詳細は「ガイドライン」タブで参照できます。</p>
+      <button class="btn-secondary" style="margin-top:12px" onclick="showScreen('guidelines')">📋 ガイドライン一覧を開く</button>
+    </div>
+  `;
+  document.getElementById('scenario-content').innerHTML = html;
+  showScreen('scenario-detail');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════ QUIZ ═══════════════════════════
+function startQuiz(mode) {
+  if (mode === 'all') currentQuizList = [...ALL_QUIZZES];
+  else if (mode === 'doc') currentQuizList = ALL_QUIZZES.filter(q => q.role === 'doc' || q.role === 'all');
+  else if (mode === 'nurse') currentQuizList = ALL_QUIZZES.filter(q => q.role === 'nurse' || q.role === 'all');
+  else if (mode === 'emt') currentQuizList = ALL_QUIZZES.filter(q => q.role === 'emt' || q.role === 'all');
+  currentQuizList = shuffle(currentQuizList);
+  currentQuizIdx = 0;
+  quizScore = 0;
+  showScreen('quiz');
+  renderQuiz();
+}
+
+function startQuizAll() { startQuiz('all'); }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuiz() {
+  const total = currentQuizList.length;
+  const prog = document.getElementById('quiz-progress-fill');
+  const progText = document.getElementById('quiz-progress-text');
+  prog.style.width = `${(currentQuizIdx / total) * 100}%`;
+  progText.textContent = `${currentQuizIdx} / ${total}`;
+
+  if (currentQuizIdx >= total) {
+    renderScore();
+    return;
+  }
+
+  const q = currentQuizList[currentQuizIdx];
+  answered = false;
+
+  const roleLabel = { all:'全職種', doc:'医師', nurse:'看護師', emt:'救命士' };
+  const roleColor = { all:'badge-red', doc:'badge-blue', nurse:'badge-green', emt:'badge-orange' };
+
+  const html = `
+    <div class="quiz-card">
+      <div class="quiz-meta">
+        <span class="badge ${roleColor[q.role]}">${roleLabel[q.role]}</span>
+        <span class="badge badge-yellow">${q.scenario}</span>
+      </div>
+      <div class="quiz-question">Q${currentQuizIdx + 1}. ${q.q}</div>
+      <div class="quiz-options" id="quiz-options">
+        ${q.opts.map((opt, i) => `
+          <button class="quiz-option" onclick="selectAnswer(${i})" id="opt-${i}">
+            <span style="color:var(--text3);font-family:var(--font-mono);margin-right:8px">${String.fromCharCode(65+i)}.</span>${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-explanation" id="quiz-explanation">
+        <h5>解説</h5>
+        <p>${q.explanation}</p>
+      </div>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn-primary" id="next-btn" onclick="nextQuestion()" disabled>次の問題 →</button>
+    </div>
+  `;
+  document.getElementById('quiz-active-content').innerHTML = html;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = currentQuizList[currentQuizIdx];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === q.ans) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+  if (idx === q.ans) quizScore++;
+  document.getElementById('quiz-explanation').classList.add('show');
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  currentQuizIdx++;
+  renderQuiz();
+}
+
+function renderScore() {
+  const total = currentQuizList.length;
+  const pct = Math.round((quizScore / total) * 100);
+  let msg = '';
+  if (pct >= 90) msg = '優秀！ラリー本番でも活躍できる実力です。各役割の細部まで把握できています。';
+  else if (pct >= 70) msg = '良好！基本的な知識は習得済み。ひっかけポイントと役割別対応の復習で更なる向上を。';
+  else if (pct >= 50) msg = '基礎固めが必要です。シナリオ解説とガイドラインを再確認してから再チャレンジ！';
+  else msg = 'シナリオと各ガイドラインをしっかり読み込んで、再チャレンジしてみましょう。';
+
+  document.getElementById('quiz-active-content').innerHTML = `
+    <div class="score-screen">
+      <div class="score-circle">
+        <span class="score-num">${quizScore}</span>
+        <span class="score-total">/ ${total}</span>
+      </div>
+      <div class="score-title">${pct}点達成！</div>
+      <div class="score-msg">${msg}</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-primary" onclick="startQuizAll()">▶ もう一度（全問）</button>
+        <button class="btn-secondary" onclick="showScreen('quiz-select')">← 問題選択へ戻る</button>
+        <button class="btn-secondary" onclick="showScreen('scenarios')">シナリオを復習する</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('quiz-progress-fill').style.width = '100%';
+  document.getElementById('quiz-progress-text').textContent = `${total} / ${total}`;
+}
+
+// ═══════════════════════════ GUIDELINES ═══════════════════════════
+let currentGuideIdx = 0;
+
+function showGuide(idx) {
+  currentGuideIdx = idx;
+  document.querySelectorAll('.guide-nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  const g = GUIDELINES[idx];
+  // モバイル時: サイドバーを隠してコンテンツを全幅表示
+  const grid = document.getElementById('guide-grid');
+  grid.classList.add('content-open');
+  document.getElementById('guide-content').innerHTML = `
+    <div>
+      <button class="guide-back-btn" onclick="closeGuideContent()">← カテゴリ一覧</button>
+      <span class="guideline-tag">${g.tag}</span>
+      <div class="guide-title">${g.title}</div>
+      <div class="guide-subtitle">${g.subtitle}</div>
+      ${g.content}
+    </div>
+  `;
+  window.scrollTo(0, 0);
+}
+
+function closeGuideContent() {
+  const grid = document.getElementById('guide-grid');
+  grid.classList.remove('content-open');
+}
+
+// ═══════════════════════════ INIT ═══════════════════════════
+showGuide(0);
+</script>
+</body>
+</html>
